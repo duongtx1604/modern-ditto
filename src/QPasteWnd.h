@@ -421,6 +421,17 @@ protected:
     afx_msg void OnMenuQuickoptionsFont();
     afx_msg void OnQuickTheme(UINT id);
     afx_msg void OnQuickFont(UINT id);
+    afx_msg void OnQuickFontSize(UINT id);
+    afx_msg void OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hSysMenu);
+    bool IsFontAvailable(LPCTSTR name);
+    static bool IsLiveMenuItem(UINT id);
+    void ClearLiveMenuChecks(CMenu *pMenu);
+    void UpdateLiveMenuChecks(CMenu *pMenu);
+    bool RunLiveMenuItem(UINT id);
+    static LRESULT CALLBACK LiveMenuHook(int code, WPARAM wParam, LPARAM lParam);
+    static CQPasteWnd *m_liveMenuOwner;
+    CMenu *m_liveMenu;
+    UINT m_highlightedMenuItem;
     void AddAppearanceMenus(CMenu *pMenu);
     void ApplyDisplayFont(LOGFONT &font);
     CStringArray m_menuThemes;

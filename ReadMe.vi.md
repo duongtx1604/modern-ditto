@@ -2,7 +2,7 @@
 
 Giao diện hiện đại cho [Ditto](https://github.com/sabrogden/Ditto), trình quản lý clipboard trên Windows. Đây vẫn là một app Win32 nhỏ gọn: không Electron, không WebView, không có trình duyệt chạy nền.
 
-**[⬇ Tải bản portable (ZIP, 6 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [Các bản phát hành](https://github.com/duongtx1604/modern-ditto/releases) · [English](ReadMe.md)
+**[⬇ Tải bản portable (ZIP, 7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [Các bản phát hành](https://github.com/duongtx1604/modern-ditto/releases) · [English](ReadMe.md)
 
 Giải nén vào thư mục bất kỳ rồi chạy `Ditto.exe`. Không cần cài đặt, không cần quyền admin. Dành cho Windows 64-bit.
 
@@ -18,16 +18,20 @@ Cùng dữ liệu, cùng kích thước cửa sổ, cả hai đều để cài �
 |---|---|---|
 | Tìm kiếm | Ô nhỏ ở cuối cửa sổ | Ô lớn ở trên cùng |
 | Dòng clip | Nội dung và số thứ tự | Thêm thời gian đã copy và phím tắt, nền bo góc khi rê chuột và khi chọn |
-| Đổi theme | Trong cửa sổ Options | Ngay trên popup, thấy kết quả liền |
+| Theme, font và cỡ chữ | Trong Options hoặc hộp thoại chọn font | Trong menu **…**, thấy kết quả liền mà menu vẫn mở |
 | Cửa sổ Options | Giao diện Windows tiêu chuẩn | Đổi màu theo theme đang dùng |
-| Font đi kèm | Không có | Inter, Geist, Be Vietnam Pro, JetBrains Mono |
+| Font đi kèm | Không có | 8 font, đều hỗ trợ tiếng Việt |
 | RAM khi ẩn | 7,1 MB | 7,1–7,2 MB |
 
-### Tìm kiếm và đổi theme tại chỗ
+### Đổi giao diện ngay, không phải mở lại gì
+
+![Thử theme, font và cỡ chữ từ menu trong khi menu vẫn mở](docs/quick-menu.gif)
+
+Bấm **…** ở cuối popup. Theme, font, cỡ chữ, số dòng mỗi clip, độ trong suốt và ảnh thu nhỏ có hiệu lực ngay khi bấm, menu vẫn mở để bạn thử tiếp. Ưng ý thì bấm ra ngoài hoặc nhấn Esc. Các cài đặt chi tiết nằm trong **Options**.
+
+### Gõ tới đâu tìm tới đó
 
 ![Gõ "git" vào ô tìm kiếm rồi thử bảy theme](docs/demo.gif)
-
-Bấm **…** trên popup, rồi chọn **Quick Options › Theme** hoặc **Font**.
 
 ### Options có thanh điều hướng bên trái
 
@@ -40,6 +44,8 @@ Nhấn **F3** trên một clip để xem toàn bộ nội dung.
 ![Khung xem trước của Ditto và Modern Ditto](docs/compare-preview.png)
 
 > Modern Ditto là bản fork không chính thức. App gốc, bộ cài và các bản phát hành gốc nằm ở [sabrogden/Ditto](https://github.com/sabrogden/Ditto).
+
+Giao diện có tiếng Việt: vào **Options › General › Language** rồi chọn **Vietnamese**.
 
 Mọi tính năng của Ditto như nhóm, tìm kiếm, phím tắt, dán đặc biệt và chia sẻ qua mạng vẫn giữ nguyên. Mặc định app theo chế độ sáng/tối của Windows.
 
@@ -64,9 +70,9 @@ Muốn tự làm theme, hãy sao chép một file trong thư mục `Themes` rồ
 
 ## Font
 
-![Cùng một popup với Segoe UI, Inter, Geist, Be Vietnam Pro và JetBrains Mono](docs/fonts.png)
+![Cùng một popup với tám font đi kèm](docs/fonts.png)
 
-App kèm sẵn [Inter](https://github.com/rsms/inter), [Geist](https://github.com/vercel/geist-font), [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) và [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), tất cả đều hỗ trợ tiếng Việt. Mặc định vẫn là Segoe UI. Các font này chỉ được nạp cho Modern Ditto, không cài vào Windows. Muốn dùng font khác đã cài trên máy, chọn **Quick Options › Select Font**.
+App kèm sẵn [Inter](https://github.com/rsms/inter), [Geist](https://github.com/vercel/geist-font), [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro), [Manrope](https://github.com/googlefonts/manrope), [Nunito](https://github.com/googlefonts/nunito), [Lexend](https://github.com/googlefonts/lexend), [IBM Plex Sans](https://github.com/IBM/plex) và [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), tất cả đều hỗ trợ tiếng Việt. Menu cũng liệt kê Segoe UI Variable, Bahnschrift và Cascadia Code nếu Windows có sẵn. Mặc định vẫn là Segoe UI. Các font này chỉ được nạp cho Modern Ditto, không cài vào Windows. Muốn dùng font khác đã cài trên máy, chọn **Font › More fonts...**
 
 ## Tốc độ
 

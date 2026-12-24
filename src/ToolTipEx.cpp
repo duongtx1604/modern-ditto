@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ModernMenu.h"
 #include "cp_main.h"
 #include "ToolTipEx.h"
 #include "BitmapHelper.h"
@@ -1240,7 +1241,7 @@ void CToolTipEx::OnOptions()
 		if (CGetSetOptions::GetWrapDescriptionText())
 			cmSubMenu->CheckMenuItem(ID_FIRST_WRAPTEXT, MF_CHECKED);
 		
-		cmSubMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this, NULL);
+		ModernMenu::Track(cmSubMenu->m_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this->m_hWnd);
 	}
 }
 

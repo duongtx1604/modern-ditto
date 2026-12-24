@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernMenu.h"
 #include "cp_main.h"
 #include "GroupTree.h"
 #include "ActionEnums.h"
@@ -370,7 +371,7 @@ void CGroupTree::OnRclickQuickPaste(NMHDR *pNMHDR, LRESULT *pResult)
 
 		theApp.m_Language.UpdateGroupsRightClickMenu(cmSubMenu);
 		
-		cmSubMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this, NULL);
+		ModernMenu::Track(cmSubMenu->m_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this->m_hWnd);
 	}
 
 	*pResult = 0;

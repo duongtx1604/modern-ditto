@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernMenu.h"
 #include "ModernUI.h"
 #include "SymbolEdit.h"
 #include "cp_main.h"
@@ -338,7 +339,7 @@ bool CSymbolEdit::ShowSearchHistoryMenu()
 	ClientToScreen(&x);
 	x.y += windowRect.Height();
 
-	cmPopUp.TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, x.x, x.y, this, NULL);
+	ModernMenu::Track(cmPopUp.m_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, x.x, x.y, this->m_hWnd);
 	
 	Invalidate();
 	
