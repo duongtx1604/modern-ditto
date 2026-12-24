@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "Options.h"
+#include "ModernUI.h"
 #include "AlphaBlend.h"
 #include "Misc.h"
 #include "..\Shared\TextConvert.h"
@@ -82,7 +83,7 @@ long CGetSetOptions::m_tooltipTimeout;
 BOOL CGetSetOptions::m_cleanRTFBeforeDrawing = TRUE;
 int CGetSetOptions::m_doubleKeyStrokeTimeout = 350;
 int CGetSetOptions::m_firstTenHotKeysStart = 1;
-int CGetSetOptions::m_firstTenHotKeysFontSize = 5;
+int CGetSetOptions::m_firstTenHotKeysFontSize = 8;
 BOOL CGetSetOptions::m_moveSelectionOnOpenHotkey = TRUE;
 BOOL CGetSetOptions::m_allowBackToBackDuplicates = FALSE;
 BOOL CGetSetOptions::m_maintainSearchView = FALSE;
@@ -321,6 +322,7 @@ void CGetSetOptions::LoadSettings()
 	GetClientSendCount();
 
 	m_Theme.Load(GetTheme());
+	ModernUI::SetMenuTheme(ModernUI::IsDark(m_Theme.MainWindowBG()));
 
 	m_copyScripts.Load(GetCopyScriptsXml());
 	if (m_copyScripts.m_assignedGuidOnLoad)
@@ -968,12 +970,12 @@ BOOL CGetSetOptions::SetQuickPasteSize(CSize size)
 
 void CGetSetOptions::GetQuickPasteSize(CSize &size)
 {	
-	size.cx = GetResolutionProfileLong("QuickPasteCX", 300);
-	size.cy = GetResolutionProfileLong("QuickPasteCY", 300);
+	size.cx = GetResolutionProfileLong("QuickPasteCX", 400);
+	size.cy = GetResolutionProfileLong("QuickPasteCY", 480);
 	if(size.cx <= 0 && size.cy <= 0)
 	{
-		size.cx = 300;
-		size.cy = 300;
+		size.cx = 400;
+		size.cy = 480;
 	}
 }
 
@@ -1303,7 +1305,7 @@ void CGetSetOptions::SetCaptionPos(long lPos)
 }
 long CGetSetOptions::GetCaptionPos()			
 {	
-	return GetProfileLong("CaptionPos", CAPTION_RIGHT);	
+	return GetProfileLong("CaptionPos", CAPTION_TOP);	
 }
 
 void CGetSetOptions::SetAutoHide(BOOL bAutoHide)
@@ -1536,8 +1538,24 @@ BOOL CGetSetOptions::GetFont(LOGFONT &font)
 	return TRUE;
 }
 
+// Face of the display font, the rest of the popup uses the same one.
+// Kept in memory, it is needed each time the popup opens and the settings can be a file
+static CString displayFontFace;
+
+CString CGetSetOptions::GetFontFace()
+{
+	if (displayFontFace.IsEmpty())
+	{
+		LOGFONT font;
+		GetFont(font);
+		displayFontFace = font.lfFaceName;
+	}
+	return displayFontFace;
+}
+
 void CGetSetOptions::SetFont(LOGFONT &font)
 {
+	displayFontFace = font.lfFaceName;
 	if(m_bFromIni)
 	{
 		SetProfileFont("DisplayFont6", font);
@@ -1840,6 +1858,10 @@ CString CGetSetOptions::GetPath(long lPathID)
 
 	case PATH_THEMES:
 		csDir += "Themes\\";
+		break;
+
+	case PATH_FONTS:
+		csDir += "Fonts\\";
 		break;
 
 	case PATH_LOG_FILE:if(CGetSetOptions::GetIsPortableDitto() == false)
@@ -2948,7 +2970,7 @@ void CGetSetOptions::SetFirstTenHotKeysStart(int val)
 
 int CGetSetOptions::GetFirstTenHotKeysFontSize()
 {
-	return GetProfileLong("FirstTenHotKeysFontSize", 5);
+	return GetProfileLong("FirstTenHotKeysFontSize", 8);
 }
 
 void CGetSetOptions::SetFirstTenHotKeysFontSize(int val)

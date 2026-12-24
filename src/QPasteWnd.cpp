@@ -28,6 +28,7 @@
 #include <signal.h>
 #include "CreateQRCodeImage.h"
 #include "QRCodeViewer.h"
+#include "ModernUI.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -49,6 +50,13 @@ static char THIS_FILE[] = __FILE__;
 #define ID_SYSTEM_BUTTON		0x210
 #define ID_NO_SEARCH_RESULTS	0x211
 
+
+// Popup layout at 96 dpi: search field, group name (inside of a group), list, footer
+#define LAYOUT_MARGIN			8
+#define LAYOUT_SEARCH_HEIGHT	34
+#define LAYOUT_GROUP_HEIGHT		28
+#define LAYOUT_FOOTER_HEIGHT	38
+#define LAYOUT_BUTTON_SIZE		28
 
 #define QPASTE_WIDTH			200
 #define QPASTE_HEIGHT			200
@@ -92,6 +100,12 @@ CQPasteWnd::CQPasteWnd()
 CQPasteWnd::~CQPasteWnd()
 {
 }
+
+#define QUICK_THEME_START_ID 5200
+#define MAX_QUICK_THEMES 99
+#define QUICK_FONT_START_ID 5300
+// Segoe UI comes with windows, the others are in the Fonts folder
+static const LPCTSTR QUICK_FONTS[] = { _T("Segoe UI"), _T("Inter"), _T("Geist"), _T("Be Vietnam Pro"), _T("JetBrains Mono") };
 
 BEGIN_MESSAGE_MAP(CQPasteWnd, CWndEx)
 	//{{AFX_MSG_MAP(CQPasteWnd)
@@ -160,6 +174,8 @@ BEGIN_MESSAGE_MAP(CQPasteWnd, CWndEx)
 	ON_COMMAND(ID_MENU_PASTEPLAINTEXTONLY, OnMenuPasteplaintextonly)
 	ON_COMMAND(ID_MENU_HELP, OnMenuHelp)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_FONT, OnMenuQuickoptionsFont)
+	ON_COMMAND_RANGE(QUICK_THEME_START_ID, QUICK_THEME_START_ID + MAX_QUICK_THEMES, OnQuickTheme)
+	ON_COMMAND_RANGE(QUICK_FONT_START_ID, QUICK_FONT_START_ID + _countof(QUICK_FONTS), OnQuickFont)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_SHOWTHUMBNAILS, OnMenuQuickoptionsShowthumbnails)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_DRAWRTFTEXT, OnMenuQuickoptionsDrawrtftext)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_PASTECLIPAFTERSELECTION, OnMenuQuickoptionsPasteclipafterselection)
@@ -438,6 +454,7 @@ int CQPasteWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	// Create modern scrollbar overlay (vertical)
 	m_modernScrollBar.Create(this, &m_lstHeader, ScrollBarOrientation::Vertical);
 	m_modernScrollBar.SetDPI(&m_DittoWindow.m_dpi);
+	m_modernScrollBar.SetBottomReserve(LAYOUT_FOOTER_HEIGHT);
 	m_modernScrollBar.SetColors(
 		CGetSetOptions::m_Theme.ScrollBarTrack(),
 		CGetSetOptions::m_Theme.ScrollBarThumb(),
@@ -447,6 +464,7 @@ int CQPasteWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	// Create modern scrollbar overlay (horizontal)
 	m_modernScrollBarHorz.Create(this, &m_lstHeader, ScrollBarOrientation::Horizontal);
 	m_modernScrollBarHorz.SetDPI(&m_DittoWindow.m_dpi);
+	m_modernScrollBarHorz.SetBottomReserve(LAYOUT_FOOTER_HEIGHT);
 	m_modernScrollBarHorz.SetColors(
 		CGetSetOptions::m_Theme.ScrollBarTrack(),
 		CGetSetOptions::m_Theme.ScrollBarThumb(),
@@ -463,17 +481,20 @@ int CQPasteWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	m_ShowGroupsFolderBottom.Create(NULL, WS_CHILD | BS_OWNERDRAW | WS_TABSTOP, CRect(0, 0, 0, 0), this, ID_SHOW_GROUPS_BOTTOM);
 	//m_ShowGroupsFolderBottom.LoadBitmaps(IDB_CLOSED_FOLDER, IDB_CLOSED_FOLDER_PRESSED, IDB_CLOSED_FOLDER_FOCUSED);
 	m_ShowGroupsFolderBottom.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), open_folder_24, open_folder_30, open_folder_36, open_folder_42, open_folder_48, _T("PNG"), open_folder_54, open_folder_60, open_folder_66, open_folder_72, open_folder_78, open_folder_84);
+	m_ShowGroupsFolderBottom.SetGlyph(ModernUI::GLYPH_FOLDER);
 	m_ShowGroupsFolderBottom.ShowWindow(SW_SHOW);
 	m_ShowGroupsFolderBottom.SetToolTipText(theApp.m_Language.GetString(_T("GroupsTooltip"), _T("Groups")));
 	m_ShowGroupsFolderBottom.ModifyStyle(WS_TABSTOP, 0);
 
 	m_BackButton.Create(NULL, WS_CHILD | BS_OWNERDRAW | WS_TABSTOP, CRect(0, 0, 0, 0), this, ID_BACK_BUTTON);
 	m_BackButton.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), return_16, return_20, return_24, return_28, return_32, _T("PNG"));
+	m_BackButton.SetGlyph(ModernUI::GLYPH_BACK);
 	m_BackButton.ModifyStyle(WS_TABSTOP, 0);
 	m_BackButton.ShowWindow(SW_SHOW);
 
 	m_systemMenu.Create(NULL, WS_CHILD | BS_OWNERDRAW | WS_TABSTOP, CRect(0, 0, 0, 0), this, ID_SYSTEM_BUTTON);
 	m_systemMenu.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), system_menu_2_24, system_menu_2_30, system_menu_2_36, system_menu_2_42, system_menu_2_48, _T("PNG"), system_menu_54, system_menu_60, system_menu_66, system_menu_72, system_menu_78, system_menu_84);
+	m_systemMenu.SetGlyph(ModernUI::GLYPH_MORE);
 	m_systemMenu.ModifyStyle(WS_TABSTOP, 0);
 	m_systemMenu.ShowWindow(SW_SHOW);
 
@@ -485,7 +506,7 @@ int CQPasteWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	m_ShowGroupsFolderBottom.SetWindowPos(&m_search, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 
 	//LVS_EX_FLATSB
-	m_lstHeader.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_HEADERDRAGDROP);
+	m_lstHeader.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_HEADERDRAGDROP | LVS_EX_DOUBLEBUFFER);
 
 	// Create the columns
 	if (m_lstHeader.InsertColumn(0, _T(""), LVCFMT_LEFT, 2500, 0) != 0)
@@ -513,6 +534,12 @@ int CQPasteWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	m_alwaysOnToWarningStatic.SetFont(&m_groupFont);
 
 	m_noSearchResultsStatic.Create(onTopMsg, WS_CHILD, CRect(0, 0, 0, 0), this, ID_NO_SEARCH_RESULTS);
+
+	if (ModernUI::HasGlyphFont())
+	{
+		//the image buttons need the parent background painted below them, the glyph buttons don't
+		ModifyStyle(0, WS_CLIPCHILDREN);
+	}
 
 	m_popupMsg.m_hWndPosRelativeTo = m_hWnd;
 
@@ -664,6 +691,14 @@ void CQPasteWnd::OnSize(UINT nType, int cx, int cy)
 	MoveControls();
 }
 
+CRect CQPasteWnd::GetFooterRect()
+{
+	CRect rect;
+	GetClientRect(rect);
+	rect.top = max(0, rect.bottom - m_DittoWindow.m_dpi.Scale(LAYOUT_FOOTER_HEIGHT));
+	return rect;
+}
+
 void CQPasteWnd::MoveControls()
 {
 	CRect crRect;
@@ -671,18 +706,24 @@ void CQPasteWnd::MoveControls()
 	int cx = crRect.Width();
 	int cy = crRect.Height();
 
-	//Hide the two pixels of space at the top, not sure where this is coming from
-	int topOfListBox = 0;
+	CDPI &dpi = m_DittoWindow.m_dpi;
+	const int margin = dpi.Scale(LAYOUT_MARGIN);
+	const int button = dpi.Scale(LAYOUT_BUTTON_SIZE);
+
+	m_search.MoveWindow(margin, dpi.Scale(2), cx - margin * 2, dpi.Scale(LAYOUT_SEARCH_HEIGHT));
+
+	int topOfListBox = dpi.Scale(LAYOUT_SEARCH_HEIGHT + LAYOUT_MARGIN);
 
 	if (theApp.m_GroupID > 0 && m_bShowStarredClips == false)
 	{
 		m_stGroup.ShowWindow(SW_SHOW);
 		m_BackButton.ShowWindow(SW_SHOW);
 
-		m_BackButton.MoveWindow(m_DittoWindow.m_dpi.Scale(2), m_DittoWindow.m_dpi.Scale(2), m_DittoWindow.m_dpi.Scale(16), m_DittoWindow.m_dpi.Scale(16));
-		m_stGroup.MoveWindow(m_DittoWindow.m_dpi.Scale(24), m_DittoWindow.m_dpi.Scale(2), cx - m_DittoWindow.m_dpi.Scale(20), m_DittoWindow.m_dpi.Scale(16));
+		const int back = dpi.Scale(LAYOUT_GROUP_HEIGHT - 4);
+		m_BackButton.MoveWindow(margin, topOfListBox, back, back);
+		m_stGroup.MoveWindow(margin + back + dpi.Scale(6), topOfListBox + dpi.Scale(4), max(0, cx - margin * 2 - back - dpi.Scale(6)), dpi.Scale(18));
 
-		topOfListBox = m_DittoWindow.m_dpi.Scale(20);
+		topOfListBox += dpi.Scale(LAYOUT_GROUP_HEIGHT);
 	}
 	else
 	{
@@ -690,15 +731,7 @@ void CQPasteWnd::MoveControls()
 		m_stGroup.ShowWindow(SW_HIDE);
 	}
 
-	int searchRowStart = 33;
-
-	/*if(CGetSetOptions::m_bShowPersistent)
-	{
-		searchRowStart = 41;
-	}*/
-
-	int nWidth = cx;
-	int listBoxBottomOffset = m_DittoWindow.m_dpi.Scale(searchRowStart);
+	const int listBoxBottomOffset = dpi.Scale(LAYOUT_FOOTER_HEIGHT);
 
 	int extraSize = 0;
 
@@ -733,7 +766,7 @@ void CQPasteWnd::MoveControls()
 		m_modernScrollBarHorz.ShowWindow(SW_HIDE);
 
 		auto border = m_DittoWindow.m_dpi.Scale(10);
-		m_noSearchResultsStatic.MoveWindow(border, topOfListBox + border, cx - border, cy - listBoxBottomOffset - topOfListBox + 1 - border);
+		m_noSearchResultsStatic.MoveWindow(border, topOfListBox + border, cx - border * 2, max(0, cy - listBoxBottomOffset - topOfListBox - border * 2));
 	}
 	else
 	{
@@ -766,11 +799,11 @@ void CQPasteWnd::MoveControls()
 			m_modernScrollBarHorz.Hide(false);
 		}
 	}
-	m_search.MoveWindow(m_DittoWindow.m_dpi.Scale(34), cy - m_DittoWindow.m_dpi.Scale(searchRowStart - 5), cx - m_DittoWindow.m_dpi.Scale(70), m_DittoWindow.m_dpi.Scale(25));
+	const int buttonTop = cy - (listBoxBottomOffset + button) / 2;
+	m_ShowGroupsFolderBottom.MoveWindow(margin, buttonTop, button, button);
+	m_systemMenu.MoveWindow(cx - margin - button, buttonTop, button, button);
 
-	m_systemMenu.MoveWindow(cx - m_DittoWindow.m_dpi.Scale(30), cy - m_DittoWindow.m_dpi.Scale(28), m_DittoWindow.m_dpi.Scale(24), m_DittoWindow.m_dpi.Scale(24));
-
-	m_ShowGroupsFolderBottom.MoveWindow(m_DittoWindow.m_dpi.Scale(4), cy - m_DittoWindow.m_dpi.Scale(28), m_DittoWindow.m_dpi.Scale(24), m_DittoWindow.m_dpi.Scale(24));
+	InvalidateRect(GetFooterRect());
 
 	/*if (CGetSetOptions::m_bShowPersistent &&
 		CGetSetOptions::m_bShowAlwaysOnTopWarning)
@@ -989,6 +1022,9 @@ BOOL CQPasteWnd::ShowQPasteWindow(BOOL bFillList)
 
 	//Ensure we have the latest theme file, this checks the last write time so it doesn't read the file each time
 	CGetSetOptions::m_Theme.Load(CGetSetOptions::GetTheme(), false, true);
+	ModernUI::SetMenuTheme(ModernUI::IsDark(CGetSetOptions::m_Theme.MainWindowBG()));
+
+	m_lstHeader.SetBkColor(CGetSetOptions::m_Theme.MainWindowBG());
 
 	SetCaptionColorActive(CGetSetOptions::m_bShowPersistent, theApp.GetConnectCV());
 	SetCaptionOn(CGetSetOptions::GetCaptionPos(), true, CGetSetOptions::m_Theme.GetCaptionSize(), CGetSetOptions::m_Theme.GetCaptionFontSize());
@@ -1413,6 +1449,17 @@ void CQPasteWnd::UpdateStatus(bool bRepaintImmediately)
 	CString cs;
 	cs.Format(_T(" - %d/%d"), m_lstHeader.GetSelectedCount(), m_lstHeader.GetItemCount());
 	title += cs;
+
+	CString footer;
+	if (m_lstHeader.GetSelectedCount() > 1)
+		footer.Format(_T("%d / %d"), m_lstHeader.GetSelectedCount(), m_lstHeader.GetItemCount());
+	else
+		footer.Format(_T("%d"), m_lstHeader.GetItemCount());
+	if (footer != m_footerText)
+	{
+		m_footerText = footer;
+		InvalidateRect(GetFooterRect());
+	}
 
 	if (theApp.m_Status != "")
 	{
@@ -2209,17 +2256,25 @@ void CQPasteWnd::UpdateFont()
 	CGetSetOptions::GetFont(lf);
 	lf.lfHeight = m_DittoWindow.m_dpi.Scale(lf.lfHeight);
 	m_lstHeader.SetLogFont(lf);
+	//fills the area below the last row
+	m_lstHeader.SetBkColor(CGetSetOptions::m_Theme.MainWindowBG());
+
+	const CString face = CGetSetOptions::GetFontFace();
 
 	m_SearchFont.DeleteObject();
-	m_SearchFont.CreateFont(-m_DittoWindow.m_dpi.Scale(15), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, _T("Segoe UI"));
+	m_SearchFont.CreateFont(-m_DittoWindow.m_dpi.Scale(15), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, face);
 	m_search.SetFont(&m_SearchFont);
 	m_search.SetPromptFont(m_SearchFont);
 
 	m_GroupTree.SetFont(&m_SearchFont);
 
 	m_groupFont.DeleteObject();
-	m_groupFont.CreateFont(-m_DittoWindow.m_dpi.Scale(12), 0, 0, 0, 400, 0, 1, 0, DEFAULT_CHARSET, 3, 2, 1, 34, _T("Segoe UI"));
+	m_groupFont.CreateFont(-m_DittoWindow.m_dpi.Scale(12), 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, face);
 	m_stGroup.SetFont(&m_groupFont);
+
+	m_footerFont.DeleteObject();
+	m_footerFont.CreateFont(-m_DittoWindow.m_dpi.Scale(12), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, face);
+
 	m_stGroup.SetBkColor(CGetSetOptions::m_Theme.MainWindowBG());
 	m_stGroup.SetTextColor(CGetSetOptions::m_Theme.ListBoxEvenRowsText());
 
@@ -2697,13 +2752,89 @@ void CQPasteWnd::OnMenuQuickoptionsFont()
 	CFontDialog dlg(&lf);
 	if (dlg.DoModal() == IDOK)
 	{
-		CGetSetOptions::SetFont(*dlg.m_cf.lpLogFont);
-		(*dlg.m_cf.lpLogFont).lfHeight = m_DittoWindow.m_dpi.Scale((*dlg.m_cf.lpLogFont).lfHeight);
-		m_lstHeader.SetLogFont(*dlg.m_cf.lpLogFont);
-		this->SetLinesPerRow(CGetSetOptions::GetLinesPerRow(), true, true);
+		ApplyDisplayFont(*dlg.m_cf.lpLogFont);
 	}
 
 	m_bHideWnd = true;
+}
+
+// font has an unscaled height
+void CQPasteWnd::ApplyDisplayFont(LOGFONT &font)
+{
+	CGetSetOptions::SetFont(font);
+	RefreshThemeColors();
+	SetLinesPerRow(CGetSetOptions::GetLinesPerRow(), true, true);
+}
+
+// Theme and font pickers, added next to "Select Font"
+void CQPasteWnd::AddAppearanceMenus(CMenu *pMenu)
+{
+	CMenu *pOptions = NULL;
+	int fontPos = -1;
+	for (int i = 0; i < pMenu->GetMenuItemCount() && fontPos < 0; i++)
+	{
+		pOptions = pMenu->GetSubMenu(i);
+		for (int j = 0; pOptions != NULL && j < pOptions->GetMenuItemCount(); j++)
+		{
+			if (pOptions->GetMenuItemID(j) == ID_MENU_QUICKOPTIONS_FONT)
+			{
+				fontPos = j;
+				break;
+			}
+		}
+	}
+	if (fontPos < 0)
+		return;
+
+	CTheme::GetThemeFiles(m_menuThemes);
+	m_menuThemes.InsertAt(0, MODERN_DARK_THEME);
+	m_menuThemes.InsertAt(0, MODERN_LIGHT_THEME);
+	m_menuThemes.InsertAt(0, _T(""));
+
+	const CString currentTheme = CGetSetOptions::GetTheme();
+	CMenu themes;
+	themes.CreatePopupMenu();
+	for (INT_PTR i = 0; i < m_menuThemes.GetCount() && i <= MAX_QUICK_THEMES; i++)
+	{
+		CString text = i == 0 ? theApp.m_Language.GetString("FollowWindowsTheme", "(Follow windows light/dark themes)") : m_menuThemes[i];
+		themes.AppendMenu(MF_STRING | (m_menuThemes[i] == currentTheme ? MF_CHECKED : 0), QUICK_THEME_START_ID + i, text);
+	}
+
+	const CString currentFont = CGetSetOptions::GetFontFace();
+	CMenu fonts;
+	fonts.CreatePopupMenu();
+	for (UINT i = 0; i < _countof(QUICK_FONTS); i++)
+	{
+		fonts.AppendMenu(MF_STRING | (currentFont == QUICK_FONTS[i] ? MF_CHECKED : 0), QUICK_FONT_START_ID + i, QUICK_FONTS[i]);
+	}
+
+	//the options menu owns the popups after this
+	pOptions->InsertMenu(fontPos, MF_BYPOSITION | MF_POPUP, (UINT_PTR)fonts.Detach(), theApp.m_Language.GetString("QuickFont", "Font"));
+	pOptions->InsertMenu(fontPos, MF_BYPOSITION | MF_POPUP, (UINT_PTR)themes.Detach(), theApp.m_Language.GetString("QuickTheme", "Theme"));
+}
+
+void CQPasteWnd::OnQuickTheme(UINT id)
+{
+	const INT_PTR index = id - QUICK_THEME_START_ID;
+	if (index >= m_menuThemes.GetCount())
+		return;
+
+	CGetSetOptions::SetTheme(m_menuThemes[index]);
+	CGetSetOptions::m_Theme.Load(m_menuThemes[index]);
+	RefreshThemeColors();
+}
+
+void CQPasteWnd::OnQuickFont(UINT id)
+{
+	const UINT index = id - QUICK_FONT_START_ID;
+	if (index >= _countof(QUICK_FONTS))
+		return;
+
+	//keep the size and weight, only the face changes
+	LOGFONT font;
+	CGetSetOptions::GetFont(font);
+	lstrcpyn(font.lfFaceName, QUICK_FONTS[index], LF_FACESIZE);
+	ApplyDisplayFont(font);
 }
 
 void CQPasteWnd::OnMenuQuickoptionsShowthumbnails()
@@ -5737,6 +5868,11 @@ void CQPasteWnd::GetDispInfo(NMHDR* pNMHDR, LRESULT* pResult)
 						cs += "<pasted>";
 					}
 
+					if (m_listItems[pItem->iItem].m_bIsGroup == false)
+					{
+						cs.AppendFormat(_T("<copied:%I64d>"), m_listItems[pItem->iItem].m_dateCopied);
+					}
+
 					// pipe is the "end of symbols" marker
 					cs += "|" + CMainTableFunctions::GetDisplayText(CGetSetOptions::m_nLinesPerRow, m_listItems[pItem->iItem].m_Desc);
 
@@ -6734,6 +6870,18 @@ BOOL CQPasteWnd::OnEraseBkgnd(CDC* pDC)
 	CBrush* pOld = pDC->SelectObject(&myBrush);
 	BOOL bRes = pDC->PatBlt(0, 0, rect.Width(), rect.Height(), PATCOPY);
 	pDC->SelectObject(pOld);    // restore old brush
+
+	const COLORREF background = CGetSetOptions::m_Theme.MainWindowBG();
+	const COLORREF text = CGetSetOptions::m_Theme.ListBoxEvenRowsText();
+	CRect footer = GetFooterRect();
+	pDC->FillSolidRect(footer.left, footer.top, footer.Width(), 1, ModernUI::Blend(background, text, 10));
+
+	CFont* oldFont = pDC->SelectObject(&m_footerFont);
+	pDC->SetBkMode(TRANSPARENT);
+	pDC->SetTextColor(ModernUI::Blend(text, background, 40));
+	pDC->DrawText(m_footerText, footer, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	pDC->SelectObject(oldFont);
+
 	return bRes;                       // CDialog::OnEraseBkgnd(pDC);
 
 	//return TRUE;
@@ -7277,6 +7425,7 @@ void CQPasteWnd::OnSystemButton()
 		theApp.m_Language.UpdateRightClickMenu(cmSubMenu);
 
 		SetMenuChecks(cmSubMenu);
+		AddAppearanceMenus(cmSubMenu);
 
 		cmSubMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this, NULL);
 	}
@@ -8121,6 +8270,9 @@ void CQPasteWnd::RefreshScrollBarColors()
 
 void CQPasteWnd::RefreshThemeColors()
 {
+	ModernUI::SetMenuTheme(ModernUI::IsDark(CGetSetOptions::m_Theme.MainWindowBG()));
+	UpdateFont();
+
 	// Refresh caption bar colors
 	SetCaptionColorActive(CGetSetOptions::m_bShowPersistent, theApp.GetConnectCV());
 	SetCaptionOn(CGetSetOptions::GetCaptionPos(), true, CGetSetOptions::m_Theme.GetCaptionSize(), CGetSetOptions::m_Theme.GetCaptionFontSize());

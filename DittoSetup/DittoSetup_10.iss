@@ -113,6 +113,7 @@ Source: C:\Windows\sysnative\mfc140u.dll;  DestDir: {app}; Flags: ignoreversion
 
 Source: ..\Debug\Language\*; DestDir: {app}\Language; BeforeInstall: BeforeLanguageInstall()
 Source: ..\Debug\Themes\*; DestDir: {app}\Themes
+Source: ..\Debug\Fonts\*; DestDir: {app}\Fonts
 
 [Icons]
 Name: {group}\Ditto; Filename: {app}\Ditto.exe

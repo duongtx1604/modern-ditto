@@ -67,6 +67,9 @@ public:
 	COLORREF m_CaptionColorRight;
 	COLORREF m_CaptionTextColor;
 	COLORREF m_border;
+	COLORREF ButtonColor() const;
+	COLORREF m_lastFrameColor;
+	bool m_roundedCorners;	// frame is drawn by the window manager
 	
 	CGdiImageDrawer m_closeButton;
 	CGdiImageDrawer m_chevronRightButton;

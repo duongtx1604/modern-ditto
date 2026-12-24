@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Sainnhe Park" Notes = "github.com/sainnhe/everforest (MIT)">
+	<CaptionLeft>RGB(253, 246, 227)</CaptionLeft>
+	<CaptionRight>RGB(253, 246, 227)</CaptionRight>
+	<CaptionLeftTopMost>RGB(253, 246, 227)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(253, 246, 227)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(229, 198, 134)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(229, 198, 134)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(103, 116, 113)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(253, 246, 227)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(253, 246, 227)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(81, 93, 100)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(81, 93, 100)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(239, 235, 212)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(243, 238, 216)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(81, 93, 100)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(81, 93, 100)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(37, 117, 87)</ClipPastedColor>
+	<SecondaryText>RGB(103, 116, 113)</SecondaryText>
+	<Border>RGB(224, 220, 199)</Border>
+	<BorderTopMost>RGB(224, 220, 199)</BorderTopMost>
+	<BorderNotConnected>RGB(229, 198, 134)</BorderNotConnected>
+	<GroupTreeBG>RGB(253, 246, 227)</GroupTreeBG>
+	<GroupTreeText>RGB(81, 93, 100)</GroupTreeText>
+	<DescriptionWindowBG>RGB(255, 251, 239)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(81, 93, 100)</DescriptionWindowText>
+	<MainWindowBG>RGB(253, 246, 227)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(255, 251, 239)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(81, 93, 100)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(37, 117, 87)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(37, 117, 87)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(253, 246, 227)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(201, 200, 189)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(167, 170, 164)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

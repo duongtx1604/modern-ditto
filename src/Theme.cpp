@@ -5,6 +5,7 @@
 #include "Options.h"
 #include "..\Shared\Tokenizer.h"
 #include "CP_Main.h"
+#include "ModernUI.h"
 
 CTheme::CTheme(void)
 {
@@ -71,28 +72,99 @@ void CTheme::LoadDefaults()
 	m_captionFontSize = 19;
 }
 
+void CTheme::GetThemeFiles(CStringArray &names)
+{
+	names.RemoveAll();
+
+	CFileFind find;
+	BOOL found = find.FindFile(CGetSetOptions::GetPath(PATH_THEMES) + _T("*.xml"));
+	while (found)
+	{
+		found = find.FindNextFile();
+
+		CTheme theme;
+		if (theme.Load(find.GetFileTitle(), true, false) && theme.FileVersion() >= 2 && theme.FileVersion() < 100)
+			names.Add(find.GetFileTitle());
+	}
+}
+
+// Built in theme used when following the windows light/dark setting
+void CTheme::LoadModern(bool dark)
+{
+	LoadDefaults();
+
+	const COLORREF background = dark ? RGB(32, 32, 32) : RGB(249, 249, 249);
+	const COLORREF text = dark ? RGB(240, 240, 240) : RGB(27, 27, 27);
+	const COLORREF secondaryText = dark ? RGB(160, 160, 160) : RGB(96, 96, 96);
+	const COLORREF selected = dark ? RGB(56, 56, 56) : RGB(230, 230, 230);
+	const COLORREF selectedNoFocus = dark ? RGB(50, 50, 50) : RGB(234, 234, 234);
+	const COLORREF border = dark ? RGB(70, 70, 70) : RGB(208, 208, 208);
+	const COLORREF warning = dark ? RGB(110, 80, 10) : RGB(255, 226, 140);
+
+	m_CaptionLeft = m_CaptionRight = background;
+	m_CaptionLeftTopMost = m_CaptionRightTopMost = background;
+	m_CaptionLeftNotConnected = m_CaptionRightNotConnected = warning;
+	m_CaptionTextColor = secondaryText;
+
+	m_Border = m_BorderTopMost = border;
+	m_BorderNotConnected = warning;
+
+	m_ListBoxOddRowsBG = m_ListBoxEvenRowsBG = background;
+	m_ListBoxOddRowsText = m_ListBoxEvenRowsText = text;
+	m_ListBoxSelectedBG = selected;
+	m_ListBoxSelectedNoFocusBG = selectedNoFocus;
+	m_ListBoxSelectedText = m_ListBoxSelectedNoFocusText = text;
+	m_clipPastedColor = dark ? RGB(96, 165, 250) : RGB(0, 95, 184);
+	m_listSmallQuickPasteIndexColor = secondaryText;
+
+	m_mainWindowBG = background;
+	m_searchTextBoxFocusBG = dark ? RGB(45, 45, 45) : RGB(255, 255, 255);
+	m_searchTextBoxFocusText = text;
+	m_searchTextBoxFocusBorder = m_clipPastedColor;
+	m_searchTextHighlight = m_clipPastedColor;
+
+	m_groupTreeBG = background;
+	m_groupTreeText = text;
+
+	m_descriptionWindowBG = dark ? RGB(40, 40, 40) : RGB(255, 255, 255);
+	m_descriptionWindowText = text;
+
+	m_scrollBarTrack = background;
+	m_scrollBarThumb = dark ? RGB(90, 90, 90) : RGB(190, 190, 190);
+	m_scrollBarThumbHover = dark ? RGB(130, 130, 130) : RGB(140, 140, 140);
+
+	m_captionSize = 28;
+	m_captionFontSize = 12;
+}
+
 bool CTheme::Load(CString csTheme, bool bHeaderOnly, bool bCheckLastWriteTime)
 {
-	bool followWindows10Theme = false;
-	if (csTheme.IsEmpty())
+	if (csTheme.IsEmpty() || csTheme == MODERN_LIGHT_THEME || csTheme == MODERN_DARK_THEME)
 	{
-		followWindows10Theme = true;
+		//empty follows the windows setting
+		LoadModern(csTheme.IsEmpty() ? DarkAppWindows10Setting() != FALSE : csTheme == MODERN_DARK_THEME);
+		LoadWindowsAccentColor();
 
-		if (DarkAppWindows10Setting())
+		//the accent is used for text and icons, keep it readable on the background
+		const COLORREF contrast = ModernUI::IsDark(m_mainWindowBG) ? RGB(255, 255, 255) : RGB(0, 0, 0);
+		if (ModernUI::IsDark(m_clipPastedColor) == ModernUI::IsDark(m_mainWindowBG))
 		{
-			csTheme = _T("DarkerDitto");
-			Log(_T("Loading theme based on windows setting of dark mode for apps"));			
+			m_clipPastedColor = ModernUI::Blend(m_clipPastedColor, contrast, 35);
+			m_searchTextBoxFocusBorder = m_clipPastedColor;
+			m_searchTextHighlight = m_clipPastedColor;
 		}
+
+		m_LastWriteTime = 0;
+		m_lastTheme = _T("");
+
+		Log(_T("Loading built in modern theme"));
+
+		return true;
 	}
 
-	if (csTheme.IsEmpty() || csTheme == _T("Ditto") || csTheme == _T("(Default)") || csTheme == _T("(Ditto)"))
+	if (csTheme == _T("Ditto") || csTheme == _T("(Default)") || csTheme == _T("(Ditto)"))
 	{
 		LoadDefaults();
-
-		if (followWindows10Theme)
-		{
-			LoadWindowsAccentColor();
-		}
 
 		m_LastWriteTime = 0;
 		m_lastTheme = _T("");
@@ -167,6 +239,7 @@ bool CTheme::Load(CString csTheme, bool bHeaderOnly, bool bCheckLastWriteTime)
 	LoadColor(ItemHeader, "ListBoxSelectedText", m_ListBoxSelectedText);
 	LoadColor(ItemHeader, "ListBoxSelectedNoFocusText", m_ListBoxSelectedNoFocusText);
 	LoadColor(ItemHeader, "ClipPastedColor", m_clipPastedColor);
+	LoadColor(ItemHeader, "SecondaryText", m_listSmallQuickPasteIndexColor);
 	LoadColor(ItemHeader, "MainWindowBG", m_mainWindowBG);
 	LoadColor(ItemHeader, "SearchTextBoxFocusBG", m_searchTextBoxFocusBG);
 	LoadColor(ItemHeader, "SearchTextBoxFocusText", m_searchTextBoxFocusText);
@@ -190,11 +263,6 @@ bool CTheme::Load(CString csTheme, bool bHeaderOnly, bool bCheckLastWriteTime)
 	LoadColor(ItemHeader, "ScrollBarThumb", m_scrollBarThumb);
 	LoadColor(ItemHeader, "ScrollBarThumbHover", m_scrollBarThumbHover);
 	LoadColor(ItemHeader, "ScrollBarTrack", m_scrollBarTrack);
-
-	if (followWindows10Theme)
-	{
-		LoadWindowsAccentColor();
-	}
 
 	return true;
 }

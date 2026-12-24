@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Modern Ditto" Notes = "Inspired by the 2027 color of the year">
+	<CaptionLeft>RGB(241, 249, 249)</CaptionLeft>
+	<CaptionRight>RGB(241, 249, 249)</CaptionRight>
+	<CaptionLeftTopMost>RGB(241, 249, 249)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(241, 249, 249)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(223, 200, 146)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(223, 200, 146)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(74, 107, 112)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(241, 249, 249)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(241, 249, 249)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(23, 56, 61)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(23, 56, 61)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(205, 235, 236)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(216, 239, 240)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(23, 56, 61)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(23, 56, 61)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(15, 112, 117)</ClipPastedColor>
+	<SecondaryText>RGB(74, 107, 112)</SecondaryText>
+	<Border>RGB(169, 216, 218)</Border>
+	<BorderTopMost>RGB(169, 216, 218)</BorderTopMost>
+	<BorderNotConnected>RGB(223, 200, 146)</BorderNotConnected>
+	<GroupTreeBG>RGB(241, 249, 249)</GroupTreeBG>
+	<GroupTreeText>RGB(23, 56, 61)</GroupTreeText>
+	<DescriptionWindowBG>RGB(255, 255, 255)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(23, 56, 61)</DescriptionWindowText>
+	<MainWindowBG>RGB(241, 249, 249)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(255, 255, 255)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(23, 56, 61)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(15, 112, 117)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(15, 112, 117)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(241, 249, 249)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(176, 191, 193)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(132, 152, 155)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

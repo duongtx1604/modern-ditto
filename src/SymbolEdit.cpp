@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernUI.h"
 #include "SymbolEdit.h"
 #include "cp_main.h"
 #include "QListCtrl.h"
@@ -69,6 +70,7 @@ BEGIN_MESSAGE_MAP(CSymbolEdit, CEdit)
 	ON_WM_EXITSIZEMOVE()
 	//ON_WM_ERASEBKGND()
 	ON_WM_NCCALCSIZE()
+	ON_WM_NCHITTEST()
 	ON_WM_NCPAINT()
 	ON_WM_TIMER()
 END_MESSAGE_MAP()
@@ -451,129 +453,110 @@ void CSymbolEdit::RecalcLayout()
 	{
 		if (m_windowDpi != NULL)
 		{
-			SetMargins(m_windowDpi->Scale(4), m_windowDpi->Scale(34));
+			SetMargins(m_windowDpi->Scale(2), m_windowDpi->Scale(44));
 		}
+	}
+}
+
+COLORREF CSymbolEdit::FieldColor() const
+{
+	return CGetSetOptions::m_Theme.SearchTextBoxFocusBG();
+}
+
+void CSymbolEdit::DrawFieldButton(CDC* pDC, const CRect &rc, bool close, bool hover)
+{
+	if (ModernUI::HasGlyphFont())
+	{
+		const COLORREF text = CGetSetOptions::m_Theme.SearchTextBoxFocusText();
+		if (hover)
+		{
+			ModernUI::FillRoundRect(pDC, rc, m_windowDpi->Scale(4), ModernUI::Blend(FieldColor(), text, 10));
+		}
+		ModernUI::DrawGlyph(pDC, close ? ModernUI::GLYPH_CLEAR : ModernUI::GLYPH_CHEVRON_DOWN, rc,
+			m_windowDpi->Scale(10), ModernUI::Blend(text, FieldColor(), hover ? 10 : 40));
+	}
+	else if (close)
+	{
+		m_closeButton.Draw(pDC, *m_windowDpi, this, rc, m_mouseHoveringOverClose, m_mouseDownOnClose);
+	}
+	else
+	{
+		m_searchesButton.Draw(pDC, *m_windowDpi, this, rc, m_mouseHoveringOverSearches, m_mouseDownOnSearches);
 	}
 }
 
 void CSymbolEdit::OnPaint()
 {
-	CPaintDC dc(this);
+	CPaintDC paintDc(this);
 
 	CRect rect;
 	GetClientRect(&rect);
+	if (rect.IsRectEmpty())
+	{
+		return;
+	}
 
-	DWORD margins = GetMargins();
-	
+	//draw off screen, the text and buttons would flicker while typing otherwise
+	CDC dc;
+	dc.CreateCompatibleDC(&paintDc);
+	CBitmap bitmap;
+	bitmap.CreateCompatibleBitmap(&paintDc, rect.Width(), rect.Height());
+	CBitmap* oldBitmap = dc.SelectObject(&bitmap);
+
+	const DWORD margins = GetMargins();
 	CRect textRect(rect);
 	textRect.left += LOWORD(margins);
 	textRect.right -= HIWORD(margins);
 
-	// Clearing the background
-	dc.FillSolidRect(rect, GetSysColor(COLOR_WINDOW));	
-
-	if (m_hSymbolIcon)
-	{
-		// Drawing the icon
-		int width = GetSystemMetrics(SM_CXSMICON);
-		int height = GetSystemMetrics(SM_CYSMICON);
-
-		::DrawIconEx(
-			dc.m_hDC,
-			rect.right - width - 1,
-			1,
-			m_hSymbolIcon,
-			width,
-			height,
-			0,
-			NULL,
-			DI_NORMAL);
-
-		rect.left += LOWORD(margins) + 1;
-		rect.right -= (width + 7);
-	}
-	else
-	{
-		//rect.left += (LOWORD(dwMargins) + 1);
-		//rect.right -= (HIWORD(dwMargins) + 1);
-	}
+	const COLORREF field = FieldColor();
+	const COLORREF textColor = CGetSetOptions::m_Theme.SearchTextBoxFocusText();
+	dc.FillSolidRect(rect, field);
+	dc.SetBkMode(TRANSPARENT);
 
 	CString text;
 	GetWindowText(text);
-	CFont* oldFont = NULL;
 
-	//rect.top += 1;
-
-
-	if(this == GetFocus() || text.GetLength() > 0)
+	if (text.GetLength() > 0)
 	{
-		dc.FillSolidRect(rect, CGetSetOptions::m_Theme.SearchTextBoxFocusBG());
-
-		//CBrush borderBrush(CGetSetOptions::m_Theme.SearchTextBoxFocusBorder());
-		//dc.FrameRect(rect, &borderBrush);
-
-		//rect.DeflateRect(1, 1, 1, 1);
-		//textRect.DeflateRect(0, 1, 1, 1);
-
-		oldFont = dc.SelectObject(GetFont());		
-
-		COLORREF oldColor = dc.GetTextColor();
-		dc.SetTextColor(CGetSetOptions::m_Theme.SearchTextBoxFocusText());
-			
+		CFont* oldFont = dc.SelectObject(GetFont());
+		dc.SetTextColor(textColor);
 		dc.DrawText(text, textRect, DT_SINGLELINE | DT_INTERNAL | DT_EDITCONTROL | DT_NOPREFIX);
-
 		dc.SelectObject(oldFont);
-		dc.SetTextColor(oldColor);
 	}
-	else
+	else if (m_strPromptText.GetLength() > 0)
 	{
-		dc.FillSolidRect(rect, CGetSetOptions::m_Theme.MainWindowBG());
-	}
-
-
-	if (text.GetLength() == 0 && m_strPromptText.GetLength() > 0)
-	{
-		//if we aren't showing the close icon, then use the full space
-		textRect.right += m_windowDpi->Scale(16);
-		//textRect.right -= LOWORD(margins);
-
-		oldFont = dc.SelectObject(&m_fontPrompt);
-		COLORREF color = dc.GetTextColor();
-		dc.SetTextColor(m_colorPromptText);
-
-		dc.DrawText(m_strPromptText, textRect, DT_LEFT | DT_SINGLELINE | DT_EDITCONTROL | DT_VCENTER | DT_NOPREFIX);
-		dc.SetTextColor(color);
+		CFont* oldFont = dc.SelectObject(&m_fontPrompt);
+		dc.SetTextColor(ModernUI::Blend(textColor, field, 45));
+		dc.DrawText(m_strPromptText, textRect, DT_LEFT | DT_SINGLELINE | DT_EDITCONTROL | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 		dc.SelectObject(oldFont);
 	}
 
 	int right = rect.right;
-	if ((text.GetLength() > 0 || this == GetFocus()))
+	const int buttonSize = m_windowDpi->Scale(20);
+
+	if (text.GetLength() > 0 || this == GetFocus())
 	{
-		m_searchesButtonRect.SetRect(rect.right - m_windowDpi->Scale(18), 0, rect.right, rect.bottom);
-		right = rect.right - m_windowDpi->Scale(18);
-		m_searchesButton.Draw(&dc, *m_windowDpi, this, m_searchesButtonRect.left, 4, m_mouseHoveringOverSearches, m_mouseDownOnSearches);
+		m_searchesButtonRect.SetRect(right - buttonSize, 0, right, rect.bottom);
+		right -= buttonSize;
+		DrawFieldButton(&dc, m_searchesButtonRect, false, m_mouseHoveringOverSearches);
 	}
 	else
 	{
-		m_searchesButtonRect.SetRect(0, 0, 0, 0);
-		//m_searchButton.Draw(&dc, this, rect.right - 22, 4, false, false);
+		m_searchesButtonRect.SetRectEmpty();
 	}
 
 	if (text.GetLength() > 0)
 	{
-		//OutputDebugString(_T("showing close button\n"));
-
-		m_closeButtonRect.SetRect(right - m_windowDpi->Scale(16), 0, right, rect.bottom);
-		m_closeButton.Draw(&dc, *m_windowDpi, this, m_closeButtonRect.left, 4, m_mouseHoveringOverClose, m_mouseDownOnClose);
+		m_closeButtonRect.SetRect(right - buttonSize, 0, right, rect.bottom);
+		DrawFieldButton(&dc, m_closeButtonRect, true, m_mouseHoveringOverClose);
 	}
 	else
 	{
-		//OutputDebugString(_T("not showing close button\n"));
-		m_closeButtonRect.SetRect(0, 0, 0, 0);
-		//m_searchButton.Draw(&dc, this, rect.right - 22, 4, false, false);
+		m_closeButtonRect.SetRectEmpty();
 	}
 
-	//OutputDebugString(_T("OnPaint"));
+	paintDc.BitBlt(0, 0, rect.Width(), rect.Height(), &dc, 0, 0, SRCCOPY);
+	dc.SelectObject(oldBitmap);
 
 	if (text != m_lastTextOnPaint &&
 		text == _T(""))
@@ -582,9 +565,6 @@ void CSymbolEdit::OnPaint()
 	}
 
 	m_lastTextOnPaint = text;
-
-	//OutputDebugString(_T("OnPaint \r\n"));
-
 }
 
 void CSymbolEdit::OnSize(UINT nType, int cx, int cy)
@@ -605,23 +585,14 @@ LRESULT CSymbolEdit::OnSetFont(WPARAM wParam, LPARAM lParam)
 
 HBRUSH CSymbolEdit::CtlColor(CDC* pDC, UINT n)
 {
-	COLORREF color = -1;	
+	const COLORREF color = FieldColor();
 
-	if (::GetFocus() == m_hWnd)
-	{
-		pDC->SetTextColor(CGetSetOptions::m_Theme.SearchTextBoxFocusText());
-		pDC->SetBkColor(CGetSetOptions::m_Theme.SearchTextBoxFocusBG());
-		color = CGetSetOptions::m_Theme.SearchTextBoxFocusBG();
-	}
-	else
-	{
-		pDC->SetBkColor(CGetSetOptions::m_Theme.MainWindowBG());
-		color = CGetSetOptions::m_Theme.MainWindowBG();
-	}
+	pDC->SetTextColor(CGetSetOptions::m_Theme.SearchTextBoxFocusText());
+	pDC->SetBkColor(color);
 
 	if (color != m_lastBrushColor)
 	{
-		DeleteObject(m_brush);
+		m_brush.DeleteObject();
 		m_brush.CreateSolidBrush(color);
 		m_lastBrushColor = color;
 	}
@@ -634,7 +605,7 @@ void CSymbolEdit::OnSetFocus(CWnd* pOldWnd)
 	//OutputDebugString(_T("OnSetFocus \r\n"));
 
 	//was seeing issues when refreshing non client area inline, do it delayed
-	SetTimer(1, 500, NULL);
+	SetTimer(1, USER_TIMER_MINIMUM, NULL);
 	
 	CWnd *pWnd = GetParent();
 	if (pWnd)
@@ -654,7 +625,7 @@ void CSymbolEdit::OnKillFocus(CWnd* pNewWnd)
 	AddToSearchHistory();
 
 	//was seeing issues when refreshing non client area inline, do it delayed
-	SetTimer(1, 500, NULL);
+	SetTimer(1, USER_TIMER_MINIMUM, NULL);
 	
 	CEdit::OnKillFocus(pNewWnd);
 }
@@ -855,131 +826,75 @@ BOOL CSymbolEdit::OnEraseBkgnd(CDC* pDC)
 
 void CSymbolEdit::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS* lpncsp)
 {
-	CString text;
-	GetWindowText(text);
-
-	//if (text.GetLength() > 0 || this == GetFocus())
-	if (m_windowDpi != NULL)
+	if (m_windowDpi == NULL)
 	{
-		lpncsp->rgrc[0].left += m_windowDpi->Scale(1);
-		lpncsp->rgrc[0].top += m_windowDpi->Scale(1);
-		lpncsp->rgrc[0].right -= m_windowDpi->Scale(1);
-		lpncsp->rgrc[0].bottom -= m_windowDpi->Scale(1);
-
-
-		CRect rectWnd, rectClient;
-
-		////calculate client area height needed for a font
-		CFont *pFont = GetFont();
-		CRect rectText;
-
-
-		CDC *pDC = GetDC();
-
-		CFont *pOld = pDC->SelectObject(pFont);
-		pDC->DrawText("Ky", rectText, DT_CALCRECT | DT_LEFT);
-		UINT uiVClientHeight = rectText.Height();
-
-		pDC->SelectObject(pOld);
-		ReleaseDC(pDC);
-
-
-
-		////calculate NC area to center text.
-
-		//GetClientRect(rectClient);
-		GetWindowRect(rectWnd);
-
-		rectWnd.DeflateRect(m_windowDpi->Scale(1), m_windowDpi->Scale(1));
-
-		m_centerTextDiff = (rectWnd.Height() - uiVClientHeight) / 2;
-
-		if (m_centerTextDiff < 0 || m_centerTextDiff > uiVClientHeight)
-		{
-			m_centerTextDiff = 0;
-		}
-
-		lpncsp->rgrc[0].top += m_centerTextDiff;
-		lpncsp->rgrc[0].bottom -= m_centerTextDiff;
+		return;
 	}
 
-	//ClientToScreen(rectClient);
+	//The rounded field and search icon are drawn in the non client area,
+	//the edit itself is one line of text centered inside of it
+	RECT &rc = lpncsp->rgrc[0];
+	const int height = rc.bottom - rc.top;
 
-	//UINT uiCenterOffset = (rectWnd.Height() - uiVClientHeight) / 2;
-	//UINT uiCY = (rectWnd.Heig%ht() - rectClient.Height()) / 2;
-	//UINT uiCX = (rectWnd.Width() - rectClient.Width()) / 2;
+	CClientDC dc(this);
+	CFont *pOld = dc.SelectObject(GetFont());
+	TEXTMETRIC tm;
+	dc.GetTextMetrics(&tm);
+	dc.SelectObject(pOld);
 
-	//rectWnd.OffsetRect(-rectWnd.left, -rectWnd.top);
-	//m_rectNCTop = rectWnd;
-		
-	//m_rectNCTop.DeflateRect(uiCX, uiCY, uiCX, uiCenterOffset + uiVClientHeight + uiCY);
+	m_centerTextDiff = max(m_windowDpi->Scale(1), (height - (int)tm.tmHeight) / 2);
 
-	//m_rectNCBottom = rectWnd;
+	rc.left = min(rc.right, rc.left + m_windowDpi->Scale(32));
+	rc.right = max(rc.left, rc.right - m_windowDpi->Scale(8));
+	rc.top = min(rc.bottom, rc.top + m_centerTextDiff);
+	rc.bottom = max(rc.top, rc.bottom - m_centerTextDiff);
+}
 
-	//m_rectNCBottom.DeflateRect(uiCX, uiCenterOffset + uiVClientHeight + uiCY, uiCX, uiCY);
+HITTEST_RET CSymbolEdit::OnNcHitTest(CPoint point)
+{
+	//clicking anywhere in the field, not only on the text, sets the focus
+	CRect rect;
+	GetWindowRect(rect);
+	if (rect.PtInRect(point))
+	{
+		return HTCLIENT;
+	}
 
-	//lpncsp->rgrc[0].top += uiCenterOffset;
-	//lpncsp->rgrc[0].bottom -= uiCenterOffset;
-
-	//lpncsp->rgrc[0].left += uiCX;
-	//lpncsp->rgrc[0].right -= uiCY;
-
-	//CEdit::OnNcCalcSize(bCalcValidRects, lpncsp);
+	return CEdit::OnNcHitTest(point);
 }
 
 
 void CSymbolEdit::OnNcPaint()
 {
-
-	CString text;
-	GetWindowText(text);
+	if (m_windowDpi == NULL)
+	{
+		return;
+	}
 
 	CWindowDC dc(this);
-	
-	CRect r;
-	this->GetWindowRect(r);
-	this->ScreenToClient(r);
 
-	CRect t(0, 0, r.Width(), m_centerTextDiff+ m_windowDpi->Scale(1));
+	CRect window;
+	GetWindowRect(window);
+	CRect client;
+	GetClientRect(client);
+	ClientToScreen(client);
+	client.OffsetRect(-window.left, -window.top);
+	window.OffsetRect(-window.left, -window.top);
 
-	CRect b(0, r.Height() - m_centerTextDiff- m_windowDpi->Scale(1), r.Width(), r.Height());
+	dc.ExcludeClipRect(client);
 
-	COLORREF c = CGetSetOptions::m_Theme.MainWindowBG();
+	const COLORREF background = CGetSetOptions::m_Theme.MainWindowBG();
+	const COLORREF text = CGetSetOptions::m_Theme.SearchTextBoxFocusText();
+	const COLORREF border = (this == GetFocus()) ?
+		CGetSetOptions::m_Theme.SearchTextBoxFocusBorder() : ModernUI::Blend(FieldColor(), text, 14);
 
-	if (this == GetFocus() || text.GetLength() > 0)
-	{		
-		dc.FillSolidRect(t, CGetSetOptions::m_Theme.SearchTextBoxFocusBG());
-		dc.FillSolidRect(b, CGetSetOptions::m_Theme.SearchTextBoxFocusBG());
+	dc.FillSolidRect(window, background);
+	ModernUI::FillRoundRect(&dc, window, m_windowDpi->Scale(6), FieldColor(), border, m_windowDpi->Scale(1));
 
-		c = CGetSetOptions::m_Theme.SearchTextBoxFocusBorder();
-	}
-	else
-	{
-		dc.FillSolidRect(t, CGetSetOptions::m_Theme.MainWindowBG());
-		dc.FillSolidRect(b, CGetSetOptions::m_Theme.MainWindowBG());
-	}	
-
-	//if ((text.GetLength() > 0 || this == GetFocus()) && m_windowDpi)
-	{
-		CWindowDC dc(this);
-
-		CRect rcFrame;
-		this->GetWindowRect(rcFrame);
-		this->ScreenToClient(rcFrame);
-
-		CRect rcBorder(0, 0, rcFrame.Width(), rcFrame.Height());
-
-		int border = m_windowDpi->Scale(1);
-		CBrush borderBrush(c);
-
-		for (int x = 0; x < border; x++)
-		{
-			dc.FrameRect(rcBorder, &borderBrush);
-			rcBorder.DeflateRect(1, 1, 1, 1);
-		}
-	}
-
-	//OutputDebugString(_T("OnNCPaint \r\n"));
+	CRect icon(window);
+	icon.left += m_windowDpi->Scale(4);
+	icon.right = client.left;
+	ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_SEARCH, icon, m_windowDpi->Scale(14), ModernUI::Blend(text, FieldColor(), 40));
 }
 
 void CSymbolEdit::OnTimer(UINT_PTR nIDEvent)

@@ -21,6 +21,7 @@ CModernScrollBar::CModernScrollBar()
 	, m_scrollBarWidth(8)
 	, m_scrollBarHoverWidth(12)
 	, m_cornerRadius(4)
+	, m_bottomReserve(0)
 	, m_minThumbSize(30)
 	, m_isMouseOver(false)
 	, m_isDragging(false)
@@ -116,12 +117,11 @@ void CModernScrollBar::UpdateScrollBar()
 	}
 
 	// The list control is clipped by a region to hide the native scrollbar.
-	// searchRowStart is 33 (the height reserved for search bar and options button).
-	int searchRowStart = 33;
+	int bottomReserve = m_bottomReserve;
 	if (m_pDPI)
-		searchRowStart = m_pDPI->Scale(33);
+		bottomReserve = m_pDPI->Scale(m_bottomReserve);
 	
-	int visibleBottom = parentClientRect.bottom - searchRowStart;
+	int visibleBottom = parentClientRect.bottom - bottomReserve;
 
 	CRect scrollRect;
 	
@@ -226,8 +226,8 @@ CRect CModernScrollBar::GetThumbRect()
 
 	if (m_orientation == ScrollBarOrientation::Vertical)
 	{
-		thumbRect.left = -1;
-		thumbRect.right = clientRect.Width();
+		thumbRect.left = 1;
+		thumbRect.right = clientRect.Width() - 2;
 		thumbRect.top = thumbPos;
 		thumbRect.bottom = thumbPos + thumbSize;
 	}

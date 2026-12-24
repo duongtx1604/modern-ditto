@@ -132,12 +132,15 @@ public:
     CAlphaBlend m_Alpha;
 	//CEditWithButton m_search;
 	CSymbolEdit m_search;
+	CString m_footerText;
+	CRect GetFooterRect();
     CFont m_SearchFont;
     bool m_bHideWnd;
     CString m_strSQLSearch;
 	CString m_strSearch;
     CGroupStatic m_stGroup;
     CFont m_groupFont;
+    CFont m_footerFont;
     CString m_Title;
     CGroupTree m_GroupTree;
     CGdipButton m_ShowGroupsFolderBottom;
@@ -416,6 +419,11 @@ protected:
     afx_msg void OnMenuPasteplaintextonly();
     afx_msg void OnMenuHelp();
     afx_msg void OnMenuQuickoptionsFont();
+    afx_msg void OnQuickTheme(UINT id);
+    afx_msg void OnQuickFont(UINT id);
+    void AddAppearanceMenus(CMenu *pMenu);
+    void ApplyDisplayFont(LOGFONT &font);
+    CStringArray m_menuThemes;
     afx_msg void OnMenuQuickoptionsShowthumbnails();
     afx_msg void OnMenuQuickoptionsDrawrtftext();
     afx_msg void OnMenuQuickoptionsPasteclipafterselection();

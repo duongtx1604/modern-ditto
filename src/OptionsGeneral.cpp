@@ -473,9 +473,6 @@ HBRUSH COptionsGeneral::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 
 void COptionsGeneral::FillThemes()
 {
-	CString csFile = CGetSetOptions::GetPath(PATH_THEMES);
-	csFile += "*.xml";
-
 	CString csTheme = CGetSetOptions::GetTheme();
 	
 	m_cbTheme.Clear();
@@ -485,37 +482,26 @@ void COptionsGeneral::FillThemes()
 		//_T("(Follow windows light/dark themes)"));
 	m_cbTheme.SetItemData(windowsSettingIndex, 0);
 
-	CFileFind find;
-	BOOL bCont = find.FindFile(csFile);
 	bool bSetCurSel = false;
 
-	while (bCont)
+	CStringArray names;
+	CTheme::GetThemeFiles(names);
+	names.Add(DEFAULT_THEME);
+	names.Add(MODERN_LIGHT_THEME);
+	names.Add(MODERN_DARK_THEME);
+	for (INT_PTR i = 0; i < names.GetCount(); i++)
 	{
-		bCont = find.FindNextFile();
-
-		CTheme theme;
-		if (theme.Load(find.GetFileTitle(), true, false))
-		{
-			if (theme.FileVersion() >= 2 && theme.FileVersion() < 100)
-			{
-				int nIndex = m_cbTheme.AddString(find.GetFileTitle());
-				m_cbTheme.SetItemData(nIndex, 1);
-
-				if (find.GetFileTitle() == csTheme)
-				{
-					m_cbTheme.SetCurSel(nIndex);
-					bSetCurSel = true;
-				}
-			}
-		}
+		m_cbTheme.SetItemData(m_cbTheme.AddString(names[i]), 1);
 	}
 
-	int nIndex = m_cbTheme.AddString(DEFAULT_THEME);
-	m_cbTheme.SetItemData(nIndex, 1);
-	if (csTheme == DEFAULT_THEME)
+	//select after everything is added, the combo box is sorted so the indexes move
+	for (INT_PTR i = 0; i < names.GetCount(); i++)
 	{
-		m_cbTheme.SetCurSel(nIndex);
-		bSetCurSel = true;
+		if (csTheme == names[i])
+		{
+			m_cbTheme.SetCurSel(m_cbTheme.FindStringExact(-1, names[i]));
+			bSetCurSel = true;
+		}
 	}
 
 	if (bSetCurSel == false)

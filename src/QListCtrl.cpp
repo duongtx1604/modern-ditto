@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernUI.h"
 #include "CP_Main.h"
 #include "QListCtrl.h"
 #include "ProcessPaste.h"
@@ -24,7 +25,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define ROW_BOTTOM_BORDER		4
+#define ROW_BOTTOM_BORDER		14
 #define ROW_LEFT_BORDER			3
 #define COLOR_SHADOW			RGB(245, 245, 245)
 #define DUMMY_COL_WIDTH			2
@@ -209,6 +210,7 @@ CQListCtrl::CQListCtrl()
 	m_pFormatter = NULL;
 	m_allSelected = false;
 	m_rowHeight = 50;
+	m_hoverItem = -1;
 	m_mouseOverScrollAreaStart = 0;
 	m_showIfClipWasPasted = TRUE;
 	m_bShowTextForFirstTenHotKeys = true;
@@ -259,6 +261,7 @@ BEGIN_MESSAGE_MAP(CQListCtrl, CListCtrl)
 	ON_NOTIFY_REFLECT(LVN_KEYDOWN, OnKeydown)
 	ON_NOTIFY_REFLECT(NM_CUSTOMDRAW, OnCustomdrawList)
 	ON_WM_MOUSEMOVE()
+	ON_WM_MOUSELEAVE()
 	ON_WM_SYSKEYDOWN()
 	ON_WM_ERASEBKGND()
 	ON_WM_CREATE()
@@ -427,6 +430,88 @@ void CQListCtrl::MeasureItem(LPMEASUREITEMSTRUCT lpMeasureItemStruct)
 	::ReleaseDC(NULL, hDC);
 }
 
+// Draws the state icons, age and hot key number on the right side of a row.
+// Returns the x position where the text of the row has to end
+int CQListCtrl::DrawRowDetails(CDC* pDC, CRect rcCard, int nItem, const CString &symbols, COLORREF text, COLORREF background)
+{
+	int right = rcCard.right - m_windowDpi->Scale(8);
+	const int gap = m_windowDpi->Scale(6);
+	const COLORREF muted = ModernUI::Blend(text, background, 25);
+
+	HGDIOBJ oldFont = ::SelectObject(pDC->GetSafeHdc(), m_SmallFont);
+	const COLORREF oldColor = pDC->SetTextColor(muted);
+
+	const int firstTenNum = GetFirstTenNum(nItem);
+	if (m_bShowTextForFirstTenHotKeys && firstTenNum >= 0)
+	{
+		const int size = m_windowDpi->Scale(18);
+		CRect key(right - size, rcCard.CenterPoint().y - size / 2, right, 0);
+		key.bottom = key.top + size;
+
+		ModernUI::FillRoundRect(pDC, key, m_windowDpi->Scale(4), ModernUI::Blend(background, text, 9));
+
+		CString number;
+		number.Format(_T("%d"), firstTenNum);
+		pDC->DrawText(number, key, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+
+		right = key.left - gap;
+	}
+
+	const int copied = symbols.Find(_T("<copied:"));
+	if (copied >= 0)
+	{
+		const CString age = ModernUI::FormatAge(_ttoi64(symbols.Mid(copied + 8)), _time64(NULL));
+		const int width = pDC->GetTextExtent(age).cx;
+		CRect rcAge(right - width, rcCard.top, right, rcCard.bottom);
+		pDC->DrawText(age, rcAge, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		right = rcAge.left - gap;
+	}
+
+	if (m_showIfClipWasPasted && symbols.Find(_T("<pasted>")) >= 0) //clip was pasted from ditto
+	{
+		const int size = m_windowDpi->Scale(5);
+		CRect dot(right - size, rcCard.CenterPoint().y - size / 2, right, 0);
+		dot.bottom = dot.top + size;
+		ModernUI::FillRoundRect(pDC, dot, size, CGetSetOptions::m_Theme.ClipPastedColor());
+		right = dot.left - gap;
+	}
+
+	pDC->SetTextColor(oldColor);
+	::SelectObject(pDC->GetSafeHdc(), oldFont);
+
+	// if we are inside a group, don't display the "in group" flag
+	struct { LPCTSTR symbol; ModernUI::Glyph glyph; CGdiImageDrawer &image; bool show; } icons[] =
+	{
+		{ _T("<sticky>"), ModernUI::GLYPH_PIN, m_stickyImage, true },
+		{ _T("<noautodelete>"), ModernUI::GLYPH_STAR, m_dontDeleteImage, true },
+		{ _T("<shortcut>"), ModernUI::GLYPH_KEY, m_shortCutImage, true },
+		{ _T("<ingroup>"), ModernUI::GLYPH_FOLDER, m_inFolderImage, theApp.m_GroupID <= 0 },
+	};
+
+	for (auto &icon : icons)
+	{
+		if (icon.show == false || symbols.Find(icon.symbol) < 0)
+			continue;
+
+		if (ModernUI::HasGlyphFont())
+		{
+			const int size = m_windowDpi->Scale(12);
+			CRect rc(right - size, rcCard.top, right, rcCard.bottom);
+			ModernUI::DrawGlyph(pDC, icon.glyph, rc, size, CGetSetOptions::m_Theme.ClipPastedColor());
+			right = rc.left - gap;
+		}
+		else
+		{
+			right -= icon.image.ImageWidth();
+			CRect rc(right, rcCard.top, right + icon.image.ImageWidth(), rcCard.bottom);
+			icon.image.Draw(pDC, *m_windowDpi, this, rc, false, false);
+			right -= gap;
+		}
+	}
+
+	return right;
+}
+
 void CQListCtrl::OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	NMLVCUSTOMDRAW* pLVCD = reinterpret_cast<NMLVCUSTOMDRAW*>(pNMHDR);
@@ -441,28 +526,25 @@ void CQListCtrl::OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult)
 	}
 	else if (CDDS_ITEMPREPAINT == pLVCD->nmcd.dwDrawStage)
 	{
-		LVITEM   rItem;
-		int      nItem = static_cast<int>(pLVCD->nmcd.dwItemSpec);
+		const CTheme &theme = CGetSetOptions::m_Theme;
+		const int nItem = static_cast<int>(pLVCD->nmcd.dwItemSpec);
 		CDC* pDC = CDC::FromHandle(pLVCD->nmcd.hdc);
-		COLORREF crBkgnd;
-		BOOL     bListHasFocus;
-		CRect    rcItem;
+		const bool selected = (GetItemState(nItem, LVIS_SELECTED) & LVIS_SELECTED) != 0;
 
-		bListHasFocus = (GetSafeHwnd() == ::GetFocus());
-
-		// Get the image index and selected/focused state of the
-		// item being drawn.
-		ZeroMemory(&rItem, sizeof(LVITEM));
-		rItem.mask = LVIF_STATE;
-		rItem.iItem = nItem;
-		rItem.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
-		GetItem(&rItem);
-
-		// Get the rect that bounds the text label.
+		// The row is wider than the window (it scrolls horizontally), its background
+		// and the details on the right stay in place and only the text scrolls
+		CRect rcItem;
 		GetItemRect(nItem, rcItem, LVIR_SELECTBOUNDS);
 
-		COLORREF OldColor = -1;
-		int nOldBKMode = -1;
+		CRect rcVisible;
+		GetClientRect(rcVisible);
+		CRect rcParent;
+		GetParent()->GetClientRect(rcParent);
+		rcVisible.right = min(rcVisible.right, rcParent.right);
+
+		CRect rcRow(0, rcItem.top, rcVisible.right, rcItem.bottom);
+		CRect rcCard(rcRow);
+		rcCard.DeflateRect(m_windowDpi->Scale(8), m_windowDpi->Scale(1));
 
 		CString csText;
 		LPTSTR lpszText = csText.GetBufferSetLength(CGetSetOptions::m_bDescTextSize);
@@ -478,180 +560,117 @@ void CQListCtrl::OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult)
 			csText = csText.Mid(nSymEnd + 1);
 		}
 
-		// Draw the background of the list item.  Colors are selected
-		// according to the item's state.
-		if (rItem.state & LVIS_SELECTED)
+		//Shade alternating Rows, a theme can use the same color for both
+		COLORREF background = (nItem % 2) == 0 ? theme.ListBoxOddRowsBG() : theme.ListBoxEvenRowsBG();
+		COLORREF text = (nItem % 2) == 0 ? theme.ListBoxOddRowsText() : theme.ListBoxEvenRowsText();
+		pDC->FillSolidRect(rcRow, background);
+
+		if (selected)
 		{
-			if (bListHasFocus)
-			{
-				crBkgnd = CGetSetOptions::m_Theme.ListBoxSelectedBG();
-				OldColor = pDC->SetTextColor(CGetSetOptions::m_Theme.ListBoxSelectedText());
-			}
-			else
-			{
-				crBkgnd = CGetSetOptions::m_Theme.ListBoxSelectedNoFocusBG();
-				OldColor = pDC->SetTextColor(CGetSetOptions::m_Theme.ListBoxSelectedNoFocusText());
-			}
+			const bool focus = GetSafeHwnd() == ::GetFocus();
+			background = focus ? theme.ListBoxSelectedBG() : theme.ListBoxSelectedNoFocusBG();
+			text = focus ? theme.ListBoxSelectedText() : theme.ListBoxSelectedNoFocusText();
 		}
-		else
+		else if (nItem == m_hoverItem)
 		{
-			//Shade alternating Rows
-			if ((nItem % 2) == 0)
-			{
-				crBkgnd = CGetSetOptions::m_Theme.ListBoxOddRowsBG();
-				OldColor = pDC->SetTextColor(CGetSetOptions::m_Theme.ListBoxOddRowsText());
-			}
-			else
-			{
-				crBkgnd = CGetSetOptions::m_Theme.ListBoxEvenRowsBG();
-				OldColor = pDC->SetTextColor(CGetSetOptions::m_Theme.ListBoxEvenRowsText());
-			}
+			background = ModernUI::Blend(background, text, 5);
 		}
 
-		pDC->FillSolidRect(rcItem, crBkgnd);
-		nOldBKMode = pDC->SetBkMode(TRANSPARENT);
-
-		CRect rcText = rcItem;
-		rcText.left += m_windowDpi->Scale(ROW_LEFT_BORDER);
-		rcText.top += m_windowDpi->Scale(1);
-		rcText.bottom -= m_windowDpi->Scale(1);
-
-		if (m_showIfClipWasPasted &&
-			strSymbols.GetLength() > 0 &&
-			strSymbols.Find(_T("<pasted>")) >= 0) //clip was pasted from ditto
+		if (selected || nItem == m_hoverItem)
 		{
-			CRect pastedRect(rcItem);
-			pastedRect.left++;
-			pastedRect.right = pastedRect.left + m_windowDpi->Scale(2);
-
-			pDC->FillSolidRect(pastedRect, CGetSetOptions::m_Theme.ClipPastedColor());
+			ModernUI::FillRoundRect(pDC, rcCard, m_windowDpi->Scale(6), background);
 		}
 
-		// set firstTenNum to the first ten number (1-10) corresponding to
-		//  the current nItem.
-		// -1 means that nItem is not in the FirstTen block.
-		int firstTenNum = GetFirstTenNum(nItem);
-
-		if (m_bShowTextForFirstTenHotKeys && firstTenNum >= 0)
+		if (selected)
 		{
-			rcText.left += m_windowDpi->Scale(12);
-		}
-		else
-		{
-			rcText.left += m_windowDpi->Scale(3);
+			const int height = rcCard.Height() * 45 / 100;
+			CRect accent(rcCard.left, rcCard.CenterPoint().y - height / 2, rcCard.left + m_windowDpi->Scale(3), 0);
+			accent.bottom = accent.top + height;
+			ModernUI::FillRoundRect(pDC, accent, m_windowDpi->Scale(2), theme.ClipPastedColor());
 		}
 
-		bool drawInGroupIcon = true;
-		// if we are inside a group, don't display the "in group" flag
-		if (theApp.m_GroupID > 0)
+		const int savedDc = pDC->SaveDC();
+		pDC->SetTextColor(text);
+		pDC->SetBkMode(TRANSPARENT);
+
+		CRect rcText(rcCard);
+		rcText.right = max(rcText.left, DrawRowDetails(pDC, rcCard, nItem, strSymbols, text, background));
+		rcText.left += m_windowDpi->Scale(12);
+		rcText.DeflateRect(0, m_windowDpi->Scale(ROW_BOTTOM_BORDER / 2 - 1));
+		pDC->IntersectClipRect(rcText.left, rcCard.top, rcText.right, rcCard.bottom);
+		rcText.left += rcItem.left;
+
+		if (CGetSetOptions::m_bDrawCopiedColorCode)
 		{
-			int nFlag = strSymbols.Find(_T("<ingroup>"));
-			if (nFlag >= 0)
-				drawInGroupIcon = false;
+			// a square with the height of one line, centered in the row
+			const int size = min(rcText.Height(), m_windowDpi->Scale(20));
+			CRect rcColor(rcText);
+			rcColor.top = rcText.CenterPoint().y - size / 2;
+			rcColor.bottom = rcColor.top + size;
+			DrawCopiedColorCode(csText, rcColor, pDC);
+			if (rcColor.left != rcText.left)
+				rcText.left = rcColor.left + m_windowDpi->Scale(5);
 		}
 
-		DrawCopiedColorCode(csText, rcText, pDC);
-
+		const int beforeImage = rcText.left;
 		DrawBitMap(nItem, rcText, pDC, csText);
-
-		// draw the symbol box
-		if (strSymbols.GetLength() > 0)
+		if (rcText.left != beforeImage)
 		{
-			if (strSymbols.Find(_T("<group>")) >= 0) //group
+			rcText.left += m_windowDpi->Scale(5);
+
+			// the format name says nothing to the user
+			if (csText == _T("CF_DIB") || csText == _T("PNG"))
+				csText = theApp.m_Language.GetString(_T("ImageClip"), _T("Image"));
+		}
+
+		if (strSymbols.Find(_T("<group>")) >= 0) //group
+		{
+			const int size = m_windowDpi->Scale(16);
+			if (ModernUI::HasGlyphFont())
+			{
+				CRect rcIcon(rcText.left, rcText.top, rcText.left + size, rcText.bottom);
+				ModernUI::DrawGlyph(pDC, ModernUI::GLYPH_FOLDER, rcIcon, size, theme.ClipPastedColor());
+			}
+			else
 			{
 				m_groupFolder.Draw(pDC, *m_windowDpi, this, rcText.left, rcText.top, false, false);
-				rcText.left += m_groupFolder.ImageWidth() + m_windowDpi->Scale(2);
 			}
-			if (strSymbols.Find(_T("<noautodelete>")) >= 0) //don't auto delete
-			{
-				m_dontDeleteImage.Draw(pDC, *m_windowDpi, this, rcText.left, rcText.top, false, false);
-				rcText.left += m_dontDeleteImage.ImageWidth() + m_windowDpi->Scale(2);
-			}
-			if (strSymbols.Find(_T("<shortcut>")) >= 0) // has shortcut
-			{
-				m_shortCutImage.Draw(pDC, *m_windowDpi, this, rcText.left, rcText.top, false, false);
-				rcText.left += m_shortCutImage.ImageWidth() + m_windowDpi->Scale(2);
-			}
-			if (drawInGroupIcon &&
-				strSymbols.Find(_T("<ingroup>")) >= 0) // in group
-			{
-				m_inFolderImage.Draw(pDC, *m_windowDpi, this, rcText.left, rcText.top, false, false);
-				rcText.left += m_inFolderImage.ImageWidth() + m_windowDpi->Scale(2);
-			}
-			if (strSymbols.Find(_T("<qpastetext>")) >= 0) // has quick paste text
-			{
-			}
-			if (strSymbols.Find(_T("<sticky>")) >= 0) //sticky clip
-			{
-				m_stickyImage.Draw(pDC, *m_windowDpi, this, rcText.left, rcText.top, false, false);
-				rcText.left += m_stickyImage.ImageWidth() + m_windowDpi->Scale(2);
-			}
+			rcText.left += size + m_windowDpi->Scale(8);
 		}
 
 		if (DrawRtfText(nItem, rcText, pDC) == FALSE)
 		{
-			auto highlightColor = CGetSetOptions::m_Theme.SearchTextHighlight();
+			// Rows with less lines than there is room for are centered
+			TEXTMETRIC tm;
+			pDC->GetTextMetrics(&tm);
+			int lines = 1;
+			for (int pos = csText.Find(_T('\n')); pos >= 0 && lines < m_linesPerRow; pos = csText.Find(_T('\n'), pos + 1))
+			{
+				if (pos < csText.GetLength() - 1)
+					lines++;
+			}
+			const int textHeight = lines * (tm.tmHeight + tm.tmExternalLeading);
+			rcText.top += max(0, (rcText.Height() - textHeight) / 2);
+
+			const UINT format = DT_EXPANDTABS | DT_NOPREFIX;
+			auto highlightColor = theme.SearchTextHighlight();
 			//use unprintable characters so it doesn't find copied html to convert
 			if (m_searchText.GetLength() > 0 &&
 				FindNoCaseAndInsert(csText, m_searchText, StrF(_T("\x01\x04 color='#%02x%02x%02x'\x02"), GetRValue(highlightColor), GetGValue(highlightColor), GetBValue(highlightColor)), _T("\x01\x03\x04\x02"), m_linesPerRow) > 0)
 			{
-				DrawHTML(pDC->m_hDC, csText, csText.GetLength(), rcText, DT_VCENTER | DT_EXPANDTABS | DT_NOPREFIX);
+				// DrawHTML stops at the first line that touches the bottom, leave room for the last one
+				rcText.bottom = rcText.top + textHeight + 1;
+				DrawHTML(pDC->m_hDC, csText, csText.GetLength(), rcText, DT_VCENTER | format);
 			}
 			else
 			{
-				pDC->DrawText(csText, rcText, DT_VCENTER | DT_EXPANDTABS | DT_NOPREFIX);
+				// don't show a cut off part of the next line
+				rcText.bottom = rcText.top + textHeight;
+				pDC->DrawText(csText, rcText, format | DT_WORD_ELLIPSIS);
 			}
 		}
 
-		// Draw a focus rect around the item if necessary.
-		//if(bListHasFocus && (rItem.state & LVIS_FOCUSED))
-		//	pDC->DrawFocusRect(rcItem);
-
-		if (m_bShowTextForFirstTenHotKeys && firstTenNum >= 0)
-		{
-			CString cs;
-			if (firstTenNum == 10)
-				cs = "0";
-			else
-				cs.Format(_T("%d"), firstTenNum);
-
-			CRect crClient;
-
-			GetWindowRect(crClient);
-			ScreenToClient(crClient);
-
-			CRect crHotKey = rcItem;
-
-			int extraFromClipWasPaste = 0;
-			if (m_showIfClipWasPasted)
-				extraFromClipWasPaste = 3;
-
-			crHotKey.right = crHotKey.left + m_windowDpi->Scale(11);
-			crHotKey.left += m_windowDpi->Scale(1 + extraFromClipWasPaste);
-			crHotKey.top += m_windowDpi->Scale(1 + extraFromClipWasPaste);
-
-			HFONT hOldFont = (HFONT)pDC->SelectObject(m_SmallFont);
-			COLORREF localOldTextColor = pDC->SetTextColor(CGetSetOptions::m_Theme.ListSmallQuickPasteIndexColor());
-
-			CPen pen(PS_SOLID, 0, CGetSetOptions::m_Theme.ListSmallQuickPasteIndexColor());
-			CPen* pOldPen = pDC->SelectObject(&pen);
-
-			pDC->DrawText(cs, crHotKey, DT_BOTTOM);
-
-			pDC->MoveTo(CPoint(rcItem.left + m_windowDpi->Scale(8 + extraFromClipWasPaste), rcItem.top));
-			pDC->LineTo(CPoint(rcItem.left + m_windowDpi->Scale(8 + extraFromClipWasPaste), rcItem.bottom));
-
-			pDC->SelectObject(hOldFont);
-			pDC->SetTextColor(localOldTextColor);
-			pDC->SelectObject(pOldPen);
-		}
-
-		// restore the previous values
-		if (OldColor > -1)
-			pDC->SetTextColor(OldColor);
-
-		if (nOldBKMode > -1)
-			pDC->SetBkMode(nOldBKMode);
+		pDC->RestoreDC(savedDc);
 
 		*pResult = CDRF_SKIPDEFAULT;    // We've painted everything.
 	}
@@ -2098,8 +2117,36 @@ BOOL CQListCtrl::OnItemDeleted(long lID)
 	return (bRet2);
 }
 
+void CQListCtrl::SetHoverItem(int item)
+{
+	if (item == m_hoverItem)
+		return;
+
+	const int previous = m_hoverItem;
+	m_hoverItem = item;
+
+	//only the two rows that changed are painted
+	if (previous >= 0)
+		RedrawItems(previous, previous);
+	if (item >= 0)
+		RedrawItems(item, item);
+}
+
+void CQListCtrl::OnMouseLeave()
+{
+	SetHoverItem(-1);
+	CListCtrl::OnMouseLeave();
+}
+
 void CQListCtrl::OnMouseMove(UINT nFlags, CPoint point)
 {
+	if (m_hoverItem < 0)
+	{
+		TRACKMOUSEEVENT track = { sizeof(track), TME_LEAVE, m_hWnd, 0 };
+		::TrackMouseEvent(&track);
+	}
+	SetHoverItem(HitTest(point));
+
 	if (CGetSetOptions::m_showScrollBar == FALSE)
 	{
 		CRect crWindow;
@@ -2285,8 +2332,6 @@ void CQListCtrl::SetDpiInfo(CDPI* dpi)
 	m_stickyImage.Reset();
 	m_stickyImage.LoadStdImageDPI(m_windowDpi->GetDPI(), IDB_STICKY_16_16, IDB_STICKY_20_20, IDB_STICKY_24_24, IDB_STICKY_24_24, IDB_STICKY_32_32, _T("PNG"));
 
-	DeleteObject(m_SmallFont);
-
 	CreateSmallFont();
 }
 
@@ -2298,16 +2343,19 @@ void CQListCtrl::CreateSmallFont()
 	lf.lfWidth = 0;
 	lf.lfEscapement = 0;
 	lf.lfOrientation = 0;
-	lf.lfWeight = FW_LIGHT;
+	lf.lfWeight = FW_NORMAL;
 	lf.lfItalic = FALSE;
 	lf.lfUnderline = FALSE;
 	lf.lfStrikeOut = FALSE;
-	lf.lfCharSet = ANSI_CHARSET;
+	lf.lfCharSet = DEFAULT_CHARSET;
 	lf.lfOutPrecision = OUT_STRING_PRECIS;
 	lf.lfClipPrecision = CLIP_STROKE_PRECIS;
 	lf.lfQuality = DEFAULT_QUALITY;
 	lf.lfPitchAndFamily = VARIABLE_PITCH | FF_DONTCARE;
-	lstrcpy(lf.lfFaceName, _T("Small Font"));
+	lstrcpyn(lf.lfFaceName, CGetSetOptions::GetFontFace(), LF_FACESIZE);
+
+	if (m_SmallFont != NULL)
+		::DeleteObject(m_SmallFont);
 
 	m_SmallFont = ::CreateFontIndirect(&lf);
 }

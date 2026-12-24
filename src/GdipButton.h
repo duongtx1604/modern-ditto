@@ -29,6 +29,8 @@
 // GdipButton.h : header file
 //
 
+#include "ModernUI.h"
+
 class CGdiPlusBitmapResource;
 /////////////////////////////////////////////////////////////////////////////
 // CGdipButton window
@@ -74,8 +76,14 @@ public:
 
 	void Reset();
 
+	// Draw an icon font glyph in the theme colors instead of the image (when the font exists)
+	void SetGlyph(ModernUI::Glyph glyph) { m_glyph = glyph; }
+
 
 protected:
+
+	bool UseGlyph() const { return m_glyph != ModernUI::GLYPH_NONE && ModernUI::HasGlyphFont(); }
+	void DrawGlyphButton(CDC* pDC, bool pressed);
 
 	void PaintBk(CDC* pDC);
 	void PaintBtn(CDC* pDC);
@@ -89,6 +97,7 @@ protected:
 	BOOL	m_bIsTracking;
 
 	int		m_nCurType;
+	ModernUI::Glyph	m_glyph;
 
 	CGdiPlusBitmapResource* m_pAltImage;
 	CGdiPlusBitmapResource* m_pStdImage;

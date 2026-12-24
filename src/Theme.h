@@ -3,6 +3,10 @@
 #include "tinyxml\Tinyxml.h"
 #include "tinyxml\tinystr.h"
 
+// Built in themes, the names are what is saved in the settings
+#define MODERN_LIGHT_THEME _T("(Modern Light)")
+#define MODERN_DARK_THEME _T("(Modern Dark)")
+
 class CTheme
 {
 public:
@@ -52,6 +56,9 @@ public:
 	COLORREF ScrollBarThumb() const { return m_scrollBarThumb; }
 	COLORREF ScrollBarThumbHover() const { return m_scrollBarThumbHover; }
 	COLORREF ScrollBarTrack() const { return m_scrollBarTrack; }
+
+	// Names of the theme files in the themes folder, without the extension
+	static void GetThemeFiles(CStringArray &names);
 
 	CString Notes() const { return m_csNotes; }
 	CString Author() const { return m_csAuthor; }
@@ -117,4 +124,5 @@ protected:
 	CString m_lastTheme;
 
 	void LoadDefaults();
+	void LoadModern(bool dark);
 };

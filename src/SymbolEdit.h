@@ -99,6 +99,8 @@ protected:
 	CStringArray m_searches;
 
 	void RecalcLayout();
+	COLORREF FieldColor() const;
+	void DrawFieldButton(CDC* pDC, const CRect &rc, bool close, bool hover);
 	virtual void PreSubclassWindow();
 
 	CDPI *m_windowDpi;
@@ -110,6 +112,7 @@ protected:
 	afx_msg LRESULT OnSetFont(WPARAM wParam, LPARAM lParam);
 	//afx_msg LRESULT OnMenuExit(WPARAM wParam, LPARAM lParam);
 	afx_msg HBRUSH CtlColor(CDC* pDC, UINT n);
+	afx_msg HITTEST_RET OnNcHitTest(CPoint point);
 	afx_msg void OnSetFocus(CWnd* pOldWnd);
 	afx_msg void OnKillFocus(CWnd* pNewWnd);
 	afx_msg BOOL OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message);

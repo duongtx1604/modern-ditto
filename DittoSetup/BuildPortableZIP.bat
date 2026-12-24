@@ -11,6 +11,7 @@ MkDir Ditto
 MkDir Ditto\Help
 MkDir Ditto\Language
 MkDir Ditto\Themes
+MkDir Ditto\Fonts
 MkDir Ditto\Addins
 
 if "%2" == "bit64" goto bit64
@@ -44,6 +45,7 @@ copy portable Ditto\portable
 
 copy ..\Debug\language\*.xml Ditto\language\
 copy ..\Debug\themes\*.xml Ditto\themes\
+copy ..\Debug\Fonts\* Ditto\Fonts\
 
 7z a -tzip Output\%arg1%.zip "Ditto\*" -r
 

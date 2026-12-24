@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Tommaso Laurenzi" Notes = "github.com/rebelot/kanagawa.nvim (MIT)">
+	<CaptionLeft>RGB(31, 31, 40)</CaptionLeft>
+	<CaptionRight>RGB(31, 31, 40)</CaptionRight>
+	<CaptionLeftTopMost>RGB(31, 31, 40)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(31, 31, 40)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(107, 80, 31)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(107, 80, 31)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(200, 192, 147)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(31, 31, 40)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(31, 31, 40)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(220, 215, 186)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(220, 215, 186)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(54, 54, 70)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(47, 47, 61)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(220, 215, 186)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(220, 215, 186)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(131, 160, 218)</ClipPastedColor>
+	<SecondaryText>RGB(200, 192, 147)</SecondaryText>
+	<Border>RGB(84, 84, 109)</Border>
+	<BorderTopMost>RGB(84, 84, 109)</BorderTopMost>
+	<BorderNotConnected>RGB(107, 80, 31)</BorderNotConnected>
+	<GroupTreeBG>RGB(31, 31, 40)</GroupTreeBG>
+	<GroupTreeText>RGB(220, 215, 186)</GroupTreeText>
+	<DescriptionWindowBG>RGB(42, 42, 55)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(220, 215, 186)</DescriptionWindowText>
+	<MainWindowBG>RGB(31, 31, 40)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(42, 42, 55)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(220, 215, 186)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(131, 160, 218)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(131, 160, 218)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(31, 31, 40)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(88, 86, 84)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(126, 123, 113)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>
