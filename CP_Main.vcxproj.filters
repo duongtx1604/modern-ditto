@@ -492,6 +492,7 @@
     </ClCompile>
     <ClCompile Include="src\ModernScrollBar.cpp" />
     <ClCompile Include="src\ModernUI.cpp" />
+    <ClCompile Include="src\ModernDialog.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\About.h">
@@ -1008,6 +1009,7 @@
     <ClInclude Include="src\RulerRichEditCtrl\resource.h" />
     <ClInclude Include="src\ModernScrollBar.h" />
     <ClInclude Include="src\ModernUI.h" />
+    <ClInclude Include="src\ModernDialog.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="CP_Main.rc">

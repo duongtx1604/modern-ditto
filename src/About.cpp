@@ -4,6 +4,7 @@
 //Main branch test
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "cp_main.h"
 #include "About.h"
 #include "misc.h"
@@ -56,6 +57,7 @@ END_MESSAGE_MAP()
 BOOL CAbout::OnInitDialog() 
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	m_List.AddString(_T("Modern Ditto - a modern looking fork of Ditto"));
 
@@ -111,7 +113,8 @@ BOOL CAbout::OnInitDialog()
 	CRect rect;
 	GetClientRect(rect);
 	
-	rect.bottom -= 30;
+	rect.DeflateRect(rect.Width() / 50, 0);
+	rect.bottom -= 60;
 	
 	m_List.MoveWindow(rect);
 

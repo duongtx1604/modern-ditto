@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "CP_Main.h"
 #include "OptionsCopyBuffers.h"
 
@@ -50,6 +51,7 @@ END_MESSAGE_MAP()
 BOOL COptionsCopyBuffers::OnInitDialog()
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	CCopyBufferItem Item;
 	

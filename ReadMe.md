@@ -2,20 +2,46 @@
 
 A modern look for [Ditto](https://github.com/sabrogden/Ditto), the Windows clipboard manager. It is still a small native Win32 app: no Electron, no WebView, no background browser process.
 
+**[⬇ Download the portable zip (6 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Tiếng Việt](ReadMe.vi.md)
+
+Unzip it anywhere and run `Ditto.exe`. No installer, no admin rights. For 64-bit Windows.
+
 ![Modern Ditto in the Aqua Splash, Catppuccin Mocha and Rose Pine Dawn themes](docs/hero.png)
+
+## Before and after
+
+Same clips, same window size, both with their default settings. The third picture is one of the new themes.
+
+![The popup in Ditto and in Modern Ditto](docs/compare-popup.png)
+
+| | Ditto | Modern Ditto |
+|---|---|---|
+| Search | Small field at the bottom | Large field on top |
+| Clip rows | Text and position number | Also shows the age of the clip and its key, with rounded hover and selection |
+| Changing the theme | In the Options window | From the popup, shown immediately |
+| Options window | Standard Windows look | Follows the theme you use |
+| Bundled fonts | None | Inter, Geist, Be Vietnam Pro, JetBrains Mono |
+| Memory while hidden | 7.1 MB | 7.1–7.2 MB |
+
+### Search and switch themes in place
+
+![Typing "git" in the search field, then trying seven themes](docs/demo.gif)
+
+Click **…** in the popup, then **Quick Options › Theme** or **Font**.
+
+### Options with a sidebar
+
+![The Options window in Ditto and in Modern Ditto](docs/compare-options.png)
+
+### Clip preview
+
+Press **F3** on a clip to see all of it.
+
+![The clip preview in Ditto and in Modern Ditto](docs/compare-preview.png)
 
 > Modern Ditto is an unofficial fork. For the original app, its installer and its releases, go to [sabrogden/Ditto](https://github.com/sabrogden/Ditto).
 
-## What is different from Ditto
-
-- **New popup layout**: a large search field on top, a thin title bar, rounded corners on Windows 11 and crisp icons at every display scaling.
-- **Clearer rows**: how long ago the clip was copied, its hot key number, pin and star icons, color swatches, hover and selection states.
-- **12 new color themes**, next to the ones that come with Ditto.
-- **4 bundled fonts** that work without being installed.
-- **Quick switching**: click **…** in the popup, then **Quick Options › Theme** or **Font**. The change shows immediately.
-- **Follows Windows** light and dark mode by default.
-
-Everything Ditto does, such as groups, search, hot keys, special paste and network sharing, is still there.
+Everything Ditto does, such as groups, search, hot keys, special paste and network sharing, is still there. By default the app follows the light and dark mode of Windows.
 
 ## Themes
 
@@ -44,24 +70,26 @@ To make your own theme, copy a file in the `Themes` folder and change its colors
 
 ## Speed
 
-Measured against the original Ditto source it was forked from, with 5,000 clips and a 400×480 popup on one Windows 11 PC. Each value is the median of a run, over two runs:
+Measured against the original Ditto source it was forked from, with 5,000 clips and a 400×480 popup on one Windows 11 PC. The table shows the lowest and highest median over four runs:
 
 | | Ditto | Modern Ditto | Modern Ditto, Catppuccin Mocha and Inter |
 |---|---|---|---|
-| Open the popup | 27–29 ms | 24–25 ms | 25–28 ms |
-| Redraw the list | 7.3–7.5 ms | 6.2–6.4 ms | 7.1–7.7 ms |
-| Memory while hidden | 7.1 MB | 7.1–7.2 MB | 7.2 MB |
+| Open the popup | 73–92 ms | 75–87 ms | 80–89 ms |
+| Redraw the list | 7.1–8.0 ms | 6.5–7.2 ms | 7.5–8.1 ms |
+| Memory while hidden | 7.1 MB | 7.1–7.2 MB | 7.1–7.2 MB |
+
+The runs vary more than the versions do, so treat them as equally fast.
 
 ## Basic usage
 
-1. Run `Ditto.exe`.
+1. Unzip the download and run `Ditto.exe`. It is not code signed, so Windows may show a warning.
 2. Copy things as usual, for example with Ctrl+C.
 3. Press **Ctrl + `** (the key above Tab) or click the tray icon to open the popup.
 4. Type to search, then press Enter or double-click a clip to paste it.
 
 The original [Ditto wiki](https://github.com/sabrogden/Ditto/wiki) covers the other features.
 
-Quit an already running Ditto first, because both use the same hot key.
+Quit an already running Ditto first, because both use the same hot key. They also share the Windows startup entry: pressing OK in the Options of one with **Start Ditto on System Startup** checked makes that one start with Windows.
 
 ## Local first
 
@@ -86,7 +114,7 @@ msbuild CP_Main_10.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformTools
 .\make_portable.ps1
 ```
 
-If your Visual Studio is not 2019 Professional, pass its folder with `-VsPath`. The executable is not code signed, so Windows may show a warning.
+If your Visual Studio is not 2019 Professional, pass its folder with `-VsPath`.
 
 ## Credits and license
 

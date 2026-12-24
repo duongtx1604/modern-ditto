@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "CP_Main.h"
 #include "QuickPasteKeyboard.h"
 #include "afxdialogex.h"
@@ -64,6 +65,7 @@ END_MESSAGE_MAP()
 BOOL CQuickPasteKeyboard::OnInitDialog()
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	InitListCtrlCols();
 	LoadItems();

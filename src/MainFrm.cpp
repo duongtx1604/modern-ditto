@@ -1311,8 +1311,12 @@ LRESULT CMainFrame::OnOptionsClosed(WPARAM wParam, LPARAM lParam)
 	}
 	else
 	{
+		//a theme that was only previewed goes back to the saved one
+		CGetSetOptions::m_Theme.Load(CGetSetOptions::GetTheme(), false, true);
+
 		if (m_quickPaste.m_pwndPaste != NULL)
 		{
+			m_quickPaste.m_pwndPaste->RefreshThemeColors();
 			m_quickPaste.m_pwndPaste->PostMessage(NM_POST_OPTIONS_WINDOW);
 		}
 	}

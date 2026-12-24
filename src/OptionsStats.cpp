@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "cp_main.h"
 #include "OptionsStats.h"
 #include "ProcessPaste.h"
@@ -77,6 +78,7 @@ END_MESSAGE_MAP()
 BOOL COptionsStats::OnInitDialog() 
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	COleDateTime time((time_t) CGetSetOptions::GetTotalDate());
 	m_eAllDate = time.Format();
