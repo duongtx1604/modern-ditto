@@ -2,7 +2,7 @@
 
 **Lưu lại mọi thứ bạn copy, gõ là tìm thấy, bấm một phím là dán.** Modern Ditto là app lưu lịch sử clipboard miễn phí, mã nguồn mở cho Windows, có giao diện tiếng Việt. App đem lại cho [Ditto](https://github.com/sabrogden/Ditto) một giao diện hiện đại, 22 theme mới cùng chế độ sáng và tối, mà vẫn là một app nhỏ gọn: không Electron, không cloud, không cần tài khoản.
 
-**[⬇ Tải bản portable (ZIP, 7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [Các bản phát hành](https://github.com/duongtx1604/modern-ditto/releases) · [English](ReadMe.md)
+**[⬇ Tải bản portable (ZIP, 7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [Các bản phát hành](https://github.com/duongtx1604/modern-ditto/releases) · [Trang web](https://ditto.kapydo.me/vi/) · [English](ReadMe.md)
 
 Giải nén vào thư mục bất kỳ rồi chạy `Ditto.exe`. Không cần cài đặt, không cần quyền admin. Dành cho Windows 64-bit.
 
