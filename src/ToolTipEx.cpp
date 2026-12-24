@@ -91,7 +91,7 @@ BOOL CToolTipEx::Create(CWnd *pParentWnd)
     CString szClassName = AfxRegisterWndClass(CS_CLASSDC | CS_SAVEBITS, LoadCursor(NULL, IDC_ARROW));
 
     // Create the window - just don't show it yet.
-    if( !CWnd::CreateEx(0, szClassName, _T(""), WS_POPUP,
+    if( !CWnd::CreateEx(0, szClassName, _T(""), WS_POPUP | WS_CLIPCHILDREN,
        0, 0, 0, 0, pParentWnd->GetSafeHwnd(), 0, NULL))
     {
         return FALSE;
@@ -127,32 +127,39 @@ BOOL CToolTipEx::Create(CWnd *pParentWnd)
 
 	m_optionsButton.Create(NULL, WS_CHILD | BS_OWNERDRAW | WS_TABSTOP, CRect(0, 0, 0, 0), this, 2);
 	m_optionsButton.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), IDB_COG_16_16, IDB_COG_20_20, IDB_COG_24_24, cog_28, IDB_COG_32_32, _T("PNG"));
+	m_optionsButton.SetGlyph(ModernUI::GLYPH_SETTINGS);
 	m_optionsButton.SetToolTipText(theApp.m_Language.GetString(_T("DescriptionOptionsTooltip"), _T("Description Options")));
 	m_optionsButton.ShowWindow(SW_SHOW);
 
-	m_clipDataStatic.Create(_T("some text"), WS_CHILD | WS_VISIBLE | SS_SIMPLE, CRect(0, 0, 0, 0), this, 3);
-	m_folderPathStatic.Create(_T("some text"), WS_CHILD | WS_VISIBLE | SS_SIMPLE, CRect(0, 0, 0, 0), this, 4);
-
-	m_clipDataFont.CreateFont(-m_DittoWindow.m_dpi.Scale(11), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, _T("Segoe UI"));
 
 	m_Font.CreateFont(-m_DittoWindow.m_dpi.Scale(13), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, _T("Segoe UI"));
 	m_fontHeight = -13;
 
-	m_clipDataStatic.SetFont(&m_clipDataFont);
-	m_clipDataStatic.SetBkColor(CGetSetOptions::m_Theme.DescriptionWindowBG());
-	m_clipDataStatic.SetTextColor(CGetSetOptions::m_Theme.DescriptionWindowText());
+	ApplyTheme();
 
-	m_folderPathStatic.SetFont(&m_clipDataFont);
-	m_folderPathStatic.SetBkColor(CGetSetOptions::m_Theme.DescriptionWindowBG());
-	m_folderPathStatic.SetTextColor(CGetSetOptions::m_Theme.DescriptionWindowText());
-	
 	m_saveWindowLockout = false;
 
     return TRUE;
 }
 
+// The window is kept between uses, so the theme or font can be a different one the next time
+void CToolTipEx::ApplyTheme()
+{
+	const CTheme &theme = CGetSetOptions::m_Theme;
+
+	m_DittoWindow.SetCaptionColors(theme.CaptionLeft(), theme.CaptionRight(), theme.Border());
+	m_RichEdit.SetBackgroundColor(FALSE, theme.DescriptionWindowBG());
+	ModernUI::SetScrollBarTheme(m_RichEdit.m_hWnd, ModernUI::IsDark(theme.DescriptionWindowBG()));
+	ModernUI::SetScrollBarTheme(m_imageViewer.m_hWnd, ModernUI::IsDark(theme.DescriptionWindowBG()));
+
+	m_clipDataFont.DeleteObject();
+	m_clipDataFont.CreateFont(-m_DittoWindow.m_dpi.Scale(12), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, CGetSetOptions::GetFontFace());
+}
+
 BOOL CToolTipEx::Show(CPoint point)
 {
+	ApplyTheme();
+
 	m_showingText = false;
 	m_showingRTF = false;
 	m_showingHTML = false;
@@ -241,8 +248,6 @@ BOOL CToolTipEx::Show(CPoint point)
 		m_clipData = StrF(_T("%s | Length: %d | Words: %d"), m_originalClipData, m_csText.GetLength(), wordCount);
 	}
 
-	m_clipDataStatic.SetWindowText(m_clipData);
-	m_folderPathStatic.SetWindowText(m_folderPath);
 
 	if (m_DittoWindow.m_bMinimized)
 	{
@@ -762,39 +767,33 @@ void CToolTipEx::OnSize(UINT nType, int cx, int cy)
 	MoveControls();
 }
 
+CRect CToolTipEx::GetFooterRect()
+{
+	CRect footer;
+	GetClientRect(footer);
+	footer.top = max(footer.top, footer.bottom - m_DittoWindow.m_dpi.Scale(m_folderPath.IsEmpty() ? 34 : 50));
+	return footer;
+}
+
 void CToolTipEx::MoveControls()
 {
 	CRect cr;
 	GetClientRect(cr);
 
-	int bottom = m_DittoWindow.m_dpi.Scale(22);
-	int optionsExtra = 0;
+	const CRect footer = GetFooterRect();
+	cr.bottom = footer.top;
 
-	if (m_folderPath != _T(""))
-	{
-		bottom += m_DittoWindow.m_dpi.Scale(17);
-		optionsExtra += m_DittoWindow.m_dpi.Scale(10);
-		m_folderPathStatic.ShowWindow(SW_SHOW);			
-	}
-	else
-	{
-		m_folderPathStatic.ShowWindow(SW_HIDE);
-	}
-
-	cr.DeflateRect(0, 0, 0, bottom);
-
-	m_RichEdit.MoveWindow(cr);
+	CRect text(cr);
+	text.DeflateRect(m_DittoWindow.m_dpi.Scale(12), m_DittoWindow.m_dpi.Scale(10), m_DittoWindow.m_dpi.Scale(4), m_DittoWindow.m_dpi.Scale(4));
+	m_RichEdit.MoveWindow(text);
 	m_imageViewer.MoveWindow(cr);
 	if (::IsWindow(m_browser.m_hWnd))
 	{
 		m_browser.MoveWindow(cr);
 	}
 
-	m_optionsButton.MoveWindow(cr.left, cr.bottom + m_DittoWindow.m_dpi.Scale(3) + optionsExtra, m_DittoWindow.m_dpi.Scale(17), m_DittoWindow.m_dpi.Scale(17));
-
-	m_clipDataStatic.MoveWindow(cr.left + m_DittoWindow.m_dpi.Scale(19), cr.bottom + m_DittoWindow.m_dpi.Scale(4), cr.Width() - cr.left + m_DittoWindow.m_dpi.Scale(19), m_DittoWindow.m_dpi.Scale(20));
-
-	m_folderPathStatic.MoveWindow(cr.left + m_DittoWindow.m_dpi.Scale(19), cr.bottom + m_DittoWindow.m_dpi.Scale(20), cr.Width() - cr.left + m_DittoWindow.m_dpi.Scale(19), m_DittoWindow.m_dpi.Scale(20));
+	const int button = m_DittoWindow.m_dpi.Scale(26);
+	m_optionsButton.MoveWindow(footer.right - button - m_DittoWindow.m_dpi.Scale(8), footer.CenterPoint().y - button / 2, button, button);
 
 	this->Invalidate();
 
@@ -916,7 +915,7 @@ void CToolTipEx::HighlightSearchText()
 	cf.cbSize = sizeof(cf);
 	cf.dwMask = CFM_COLOR;
 	cf.dwEffects = CFE_BOLD | ~CFE_AUTOCOLOR;
-	cf.crTextColor = RGB(255, 0, 0);
+	cf.crTextColor = CGetSetOptions::m_Theme.SearchTextHighlight();
 
 	m_RichEdit.SetRedraw(0);
 	auto mask = m_RichEdit.GetEventMask();
@@ -1309,15 +1308,32 @@ void CToolTipEx::OnPaint()
 	CRect rect;
 	GetClientRect(rect);
 	
-	CBrush  Brush, *pOldBrush;
-	Brush.CreateSolidBrush(CGetSetOptions::m_Theme.DescriptionWindowBG());
+	const CTheme &theme = CGetSetOptions::m_Theme;
+	const COLORREF background = theme.MainWindowBG();
+	const COLORREF text = theme.ListBoxEvenRowsText();
+	const int padding = m_DittoWindow.m_dpi.Scale(12);
+	CRect footer = GetFooterRect();
 
-	pOldBrush = dc.SelectObject(&Brush);
+	dc.FillSolidRect(CRect(rect.left, rect.top, rect.right, footer.top), theme.DescriptionWindowBG());
+	dc.FillSolidRect(footer, background);
+	dc.FillSolidRect(CRect(footer.left, footer.top, footer.right, footer.top + 1), ModernUI::Blend(background, text, 12));
 
-	dc.FillRect(&rect, &Brush);
-
-	// Cleanup
-	dc.SelectObject(pOldBrush);
+	CFont *oldFont = dc.SelectObject(&m_clipDataFont);
+	dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(ModernUI::Blend(text, background, 25));
+	footer.DeflateRect(padding, 1, m_DittoWindow.m_dpi.Scale(40), 0);
+	const UINT format = DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX;
+	if (m_folderPath.IsEmpty() == FALSE)
+	{
+		CRect folder(footer);
+		folder.top = folder.CenterPoint().y - m_DittoWindow.m_dpi.Scale(1);
+		folder.bottom -= m_DittoWindow.m_dpi.Scale(5);
+		footer.bottom = folder.top;
+		footer.top += m_DittoWindow.m_dpi.Scale(5);
+		dc.DrawText(m_folderPath, folder, format | DT_PATH_ELLIPSIS);
+	}
+	dc.DrawText(m_clipData, footer, format);
+	dc.SelectObject(oldFont);
 }
 
 void CToolTipEx::OnFirstHidedescriptionwindowonm()
@@ -1484,16 +1500,7 @@ LRESULT CToolTipEx::OnDpiChanged(WPARAM wParam, LPARAM lParam)
 	m_optionsButton.Reset();
 	m_optionsButton.LoadStdImageDPI(m_DittoWindow.m_dpi.GetDPI(), IDB_COG_16_16, IDB_COG_20_20, IDB_COG_24_24, cog_28, IDB_COG_32_32, _T("PNG"));
 
-	m_clipDataFont.DeleteObject();
-	m_clipDataFont.CreateFont(-m_DittoWindow.m_dpi.Scale(8), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 3, 2, 1, 34, _T("Segoe UI"));
-	
-	m_clipDataStatic.SetFont(&m_clipDataFont);
-	m_clipDataStatic.SetBkColor(CGetSetOptions::m_Theme.DescriptionWindowBG());
-	m_clipDataStatic.SetTextColor(RGB(80, 80, 80));
-
-	m_folderPathStatic.SetFont(&m_clipDataFont);
-	m_folderPathStatic.SetBkColor(CGetSetOptions::m_Theme.DescriptionWindowBG());
-	m_folderPathStatic.SetTextColor(RGB(80, 80, 80));
+	ApplyTheme();
 
 	LOGFONT lf;
 	m_Font.GetLogFont(&lf);
@@ -1543,9 +1550,6 @@ LRESULT CToolTipEx::OnRefreshFooter(WPARAM wParam, LPARAM lParam)
 		int percent = ((m_imageViewer.m_scale) * 100.0) + .5;	
 		m_clipData = m_originalClipData + _T(" | ") + StrF(_T("%d x %d, %d%%"), m_imageViewer.m_pGdiplusBitmap->GetWidth(), m_imageViewer.m_pGdiplusBitmap->GetHeight(), percent);
 	}
-
-	m_clipDataStatic.SetWindowText(m_clipData);
-	m_clipDataStatic.Invalidate();
 
 	this->Invalidate();
 

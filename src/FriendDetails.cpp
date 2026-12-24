@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "cp_main.h"
 #include "FriendDetails.h"
 
@@ -49,6 +50,7 @@ END_MESSAGE_MAP()
 BOOL CFriendDetails::OnInitDialog() 
 {
 	CDialog::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 	
 	UpdateData(FALSE);
 

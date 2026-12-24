@@ -2,6 +2,8 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
+#include "ModernUI.h"
 #include "CP_Main.h"
 #include "AdvGeneral.h"
 #include "afxdialogex.h"
@@ -167,6 +169,7 @@ END_MESSAGE_MAP()
 BOOL CAdvGeneral::OnInitDialog()
 {
 	CDialogEx::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	m_propertyGrid.ModifyStyle(0, WS_CLIPCHILDREN);
 
@@ -193,6 +196,11 @@ BOOL CAdvGeneral::OnInitDialog()
 	m_propertyGrid.GetHeaderCtrl().SetItem(0, &hdItem);
 
 	m_propertyGrid.SetFont(this->GetFont());	
+
+	const ModernDialog::Colors c = ModernDialog::GetColors();
+	const COLORREF groupColor = ModernUI::Blend(c.field, c.text, 8);
+	m_propertyGrid.SetCustomColors(c.field, c.fieldText, groupColor, c.fieldText, c.field, c.fieldText, c.border);
+	ModernDialog::StylePropertyGrid(m_propertyGrid.m_hWnd);
 
 	pGroupTest->AddSubItem(new CMFCPropertyGridProperty(_T("Activate window delay (100ms default)"), (long)CGetSetOptions::SendKeysDelay(), _T(""), SETTING_ACTIVATE_WINDOW_DELAY));
 

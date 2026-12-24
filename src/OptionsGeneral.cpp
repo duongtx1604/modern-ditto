@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "CP_Main.h"
 #include "OptionsGeneral.h"
 #include <io.h>
@@ -89,6 +90,7 @@ END_MESSAGE_MAP()
 BOOL COptionsGeneral::OnInitDialog() 
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	CString url = _T("https://github.com/sabrogden/Ditto/wiki/Environment-Variables");
 
@@ -721,4 +723,5 @@ void COptionsGeneral::ApplySelectedThemeToPreview()
 	
 	// Load the selected theme
 	CGetSetOptions::m_Theme.Load(csTheme, false, true);
+	ModernDialog::Refresh(GetParent()->GetSafeHwnd());
 }

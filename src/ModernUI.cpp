@@ -4,8 +4,10 @@
 #include "Options.h"
 #include <gdiplus.h>
 #include <dwmapi.h>
+#include <uxtheme.h>
 
 #pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "uxtheme.lib")
 
 namespace
 {
@@ -185,6 +187,11 @@ namespace ModernUI
 	void SetFrameColor(HWND hWnd, COLORREF color)
 	{
 		::DwmSetWindowAttribute(hWnd, DWMWA_BORDER_COLOR_, &color, sizeof(color));
+	}
+
+	void SetScrollBarTheme(HWND hWnd, bool dark)
+	{
+		::SetWindowTheme(hWnd, dark ? L"DarkMode_Explorer" : L"Explorer", NULL);
 	}
 
 	void SetMenuTheme(bool dark)

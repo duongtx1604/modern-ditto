@@ -610,6 +610,7 @@
     <ClCompile Include="src\Misc.cpp" />
     <ClCompile Include="src\ModernScrollBar.cpp" />
     <ClCompile Include="src\ModernUI.cpp" />
+    <ClCompile Include="src\ModernDialog.cpp" />
     <ClCompile Include="src\MoveToGroupDlg.cpp" />
     <ClCompile Include="src\MultiLanguage.cpp" />
     <ClCompile Include="src\MyDropTarget.cpp" />
@@ -879,6 +880,7 @@
     <ClInclude Include="src\Misc.h" />
     <ClInclude Include="src\ModernScrollBar.h" />
     <ClInclude Include="src\ModernUI.h" />
+    <ClInclude Include="src\ModernDialog.h" />
     <ClInclude Include="src\MoveToGroupDlg.h" />
     <ClInclude Include="src\MultiLanguage.h" />
     <ClInclude Include="src\MyDropTarget.h" />

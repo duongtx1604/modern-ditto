@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "cp_main.h"
 #include "OptionFriends.h"
 #include "FriendDetails.h"
@@ -66,6 +67,7 @@ END_MESSAGE_MAP()
 BOOL COptionFriends::OnInitDialog() 
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	m_pParent = (COptionsSheet *)GetParent();
 	

@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "CP_Main.h"
 #include "OptionsTypes.h"
 #include "..\Shared\ArrayEx.h"
@@ -83,6 +84,7 @@ BOOL COptionsTypes::OnApply()
 BOOL COptionsTypes::OnInitDialog() 
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	try
 	{

@@ -57,6 +57,15 @@ protected:
 	CPropertyPage *m_pCopyBuffers;
 	CPropertyPage *m_pQuickPasteShortCuts;
 
+	// Navigation on the left, replaces the tabs
+	CListBox m_navigation;
+	CFont m_navigationFont;
+	CFont m_titleFont;
+	CRect m_titleRect;
+
+	void CreateNavigation();
+	CString GetPageTitle(int index);
+
 	//CShowTaskBarIcon m_taskBar;
 
 
@@ -64,6 +73,10 @@ protected:
 		// NOTE - the ClassWizard will add and remove member functions here.
 	afx_msg void OnDestroy();
 	afx_msg void OnNcDestroy();
+	afx_msg void OnPaint();
+	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
+	afx_msg void OnNavigationChanged();
+	afx_msg LRESULT OnPageShown(WPARAM wParam, LPARAM lParam);
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };

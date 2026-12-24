@@ -89,8 +89,6 @@ protected:
 	CScrollBar m_hScroll;
 	CDittoWindow m_DittoWindow;
 	CImageViewer m_imageViewer;
-	CGroupStatic m_clipDataStatic;
-	CGroupStatic m_folderPathStatic;
 	CString m_clipData;
 	CString m_originalClipData;
 	CFont m_clipDataFont;
@@ -113,6 +111,8 @@ protected:
 	void HighlightSearchText();	
 	void ApplyWordWrap();
 	void SaveWindowSize();
+	void ApplyTheme();
+	CRect GetFooterRect();
 	CString m_mouseDownOnLink;
 
 	// Generated message map functions

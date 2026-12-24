@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "CP_Main.h"
 #include "OptionsKeyBoard.h"
 
@@ -68,6 +69,7 @@ END_MESSAGE_MAP()
 BOOL COptionsKeyBoard::OnInitDialog() 
 {
 	CPropertyPage::OnInitDialog();
+	ModernDialog::Style(m_hWnd);
 
 	m_CustomeKeysHelp.SetURL(_T("https://github.com/sabrogden/Ditto/wiki/Custom-Key-Strokes"));
 

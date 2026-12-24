@@ -21,6 +21,13 @@ namespace ModernUI
 		GLYPH_PIN = 0xE718,
 		GLYPH_STAR = 0xE735,
 		GLYPH_KEY = 0xE8D7,
+		GLYPH_SETTINGS = 0xE713,
+		GLYPH_COPY = 0xE8C8,
+		GLYPH_KEYBOARD = 0xE765,
+		GLYPH_LIST = 0xE8FD,
+		GLYPH_PEOPLE = 0xE716,
+		GLYPH_CHART = 0xE9D9,
+		GLYPH_INFO = 0xE946,
 		GLYPH_CLOSE = 0xE8BB,
 		GLYPH_MINIMIZE = 0xE921,
 		GLYPH_MAXIMIZE = 0xE922
@@ -43,6 +50,9 @@ namespace ModernUI
 	// Rounded corners and shadow drawn by the window manager, false when not supported (before Win 11)
 	bool EnableRoundedCorners(HWND hWnd);
 	void SetFrameColor(HWND hWnd, COLORREF color);
+
+	// Light/dark scroll bars of a standard control
+	void SetScrollBarTheme(HWND hWnd, bool dark);
 
 	// Light/dark popup menus, no-op where the OS doesn't support it
 	void SetMenuTheme(bool dark);

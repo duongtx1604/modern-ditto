@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernDialog.h"
 #include "cp_main.h"
 #include "Misc.h"
 #include "AddType.h"
@@ -50,7 +51,8 @@ END_MESSAGE_MAP()
 // CAddType message handlers
 BOOL CAddType::OnInitDialog() 
 {
-	CDialog::OnInitDialog();		
+	CDialog::OnInitDialog();
+	ModernDialog::Style(m_hWnd);		
 	
 	::CheckDlgButton(m_hWnd, IDC_RADIO_CURRENT_TYPES, BST_CHECKED);
 	OnBnClickedRadioCurrentTypes();
