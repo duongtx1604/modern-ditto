@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Rose Pine" Notes = "github.com/rose-pine/palette (MIT)">
+	<CaptionLeft>RGB(250, 244, 237)</CaptionLeft>
+	<CaptionRight>RGB(250, 244, 237)</CaptionRight>
+	<CaptionLeftTopMost>RGB(250, 244, 237)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(250, 244, 237)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(228, 197, 139)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(228, 197, 139)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(113, 109, 139)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(250, 244, 237)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(250, 244, 237)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(70, 66, 97)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(70, 66, 97)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(242, 233, 225)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(244, 236, 229)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(70, 66, 97)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(70, 66, 97)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(40, 105, 131)</ClipPastedColor>
+	<SecondaryText>RGB(113, 109, 139)</SecondaryText>
+	<Border>RGB(223, 218, 217)</Border>
+	<BorderTopMost>RGB(223, 218, 217)</BorderTopMost>
+	<BorderNotConnected>RGB(228, 197, 139)</BorderNotConnected>
+	<GroupTreeBG>RGB(250, 244, 237)</GroupTreeBG>
+	<GroupTreeText>RGB(70, 66, 97)</GroupTreeText>
+	<DescriptionWindowBG>RGB(255, 250, 243)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(70, 66, 97)</DescriptionWindowText>
+	<MainWindowBG>RGB(250, 244, 237)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(255, 250, 243)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(70, 66, 97)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(40, 105, 131)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(40, 105, 131)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(250, 244, 237)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(196, 191, 195)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(160, 155, 167)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

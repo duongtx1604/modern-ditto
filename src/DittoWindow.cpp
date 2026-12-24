@@ -2,6 +2,7 @@
 #include ".\dittowindow.h"
 #include "CP_Main.h"
 #include "Options.h"
+#include "ModernUI.h"
 #include <ShellScalingAPI.h>
 
 CDittoWindow::CDittoWindow(void)
@@ -30,6 +31,9 @@ CDittoWindow::CDittoWindow(void)
 	m_CaptionColorRight = RGB(204, 204, 204);
 	m_CaptionTextColor = RGB(191, 191, 191);
 	m_border = RGB(204, 204, 204);
+	m_lastFrameColor = CLR_INVALID;
+	m_roundedCorners = false;
+	m_captionFontSize = 19;
 	m_sendWMClose = true;
 	m_customWindowTitle = _T("");
 	m_useCustomWindowTitle = false;
@@ -46,15 +50,15 @@ CDittoWindow::~CDittoWindow(void)
 void CDittoWindow::DoCreate(CWnd *pWnd)
 {
 	m_dpi.SetHwnd(pWnd->m_hWnd);
-	
+	m_roundedCorners = ModernUI::EnableRoundedCorners(pWnd->m_hWnd);
 
 	m_VertFont.CreateFont(-m_dpi.Scale(19), 0, -900, 0, 400, FALSE, FALSE, 0, DEFAULT_CHARSET,
 							OUT_DEFAULT_PRECIS,	CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, 
-							DEFAULT_PITCH|FF_SWISS, _T("Segoe UI"));
+							DEFAULT_PITCH|FF_SWISS, CGetSetOptions::GetFontFace());
 
 	m_HorFont.CreateFont(-m_dpi.Scale(19), 0, 0, 0, 500, FALSE, FALSE, 0, DEFAULT_CHARSET,
 						OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,
-						DEFAULT_PITCH|FF_SWISS, _T("Segoe UI"));
+						DEFAULT_PITCH|FF_SWISS, CGetSetOptions::GetFontFace());
 
 	SetTitleTextHeight(pWnd);
 	
@@ -253,9 +257,21 @@ void CDittoWindow::DoNcPaint(CWnd *pWnd)
 	int border = m_dpi.Scale(2);
 	int widthHeight = m_dpi.Scale(16);
 
+	COLORREF innerBorder = m_border;
+	if (m_roundedCorners)
+	{
+		//the window manager draws the 1px outline, following the rounded corners
+		innerBorder = CGetSetOptions::m_Theme.MainWindowBG();
+		if (m_lastFrameColor != m_border)
+		{
+			ModernUI::SetFrameColor(pWnd->m_hWnd, m_border);
+			m_lastFrameColor = m_border;
+		}
+	}
+
 	for (int x = 0; x < border; x++)
 	{
-		dc.Draw3dRect(rcBorder, m_border, m_border);
+		dc.Draw3dRect(rcBorder, innerBorder, innerBorder);
 		rcBorder.DeflateRect(1, 1, 1, 1);
 	}
 
@@ -428,11 +444,9 @@ void CDittoWindow::DoNcPaint(CWnd *pWnd)
 	int flags = DT_SINGLELINE;
 	if (bVertical == false)
 	{
-		CRect size(0, 0, 0, 0);
-		dc.DrawText(csText, size, DT_CALCRECT);
-		textRect.left = textRect.right - size.Width() - m_dpi.Scale(10);
+		textRect.left = leftRect.left + m_dpi.Scale(10);
 
-		flags |= DT_VCENTER;
+		flags |= DT_VCENTER | DT_END_ELLIPSIS | DT_NOPREFIX;
 	}
 	else
 	{
@@ -460,6 +474,13 @@ void CDittoWindow::DoNcPaint(CWnd *pWnd)
 	DrawMinimizeBtn(dc, pWnd);
 }
 
+// Themes only define the color of the caption text, which can be too close to the button background
+COLORREF CDittoWindow::ButtonColor() const
+{
+	const bool dark = ModernUI::IsDark(m_CaptionColorRight);
+	return ModernUI::Blend(m_CaptionColorRight, dark ? RGB(255, 255, 255) : RGB(0, 0, 0), 65);
+}
+
 void CDittoWindow::DrawChevronBtn(CWindowDC &dc, CWnd *pWnd)
 {
 	if(m_bDrawChevron == false)
@@ -467,6 +488,18 @@ void CDittoWindow::DrawChevronBtn(CWindowDC &dc, CWnd *pWnd)
 		return;
 	}
 		
+	if (ModernUI::HasGlyphFont())
+	{
+		const bool horizontal = m_captionPosition == CAPTION_TOP || m_captionPosition == CAPTION_BOTTOM;
+		const bool towardsStart = (m_captionPosition == CAPTION_TOP || m_captionPosition == CAPTION_LEFT) != m_bMinimized;
+		const ModernUI::Glyph glyph = horizontal ?
+			(towardsStart ? ModernUI::GLYPH_CHEVRON_UP : ModernUI::GLYPH_CHEVRON_DOWN) :
+			(towardsStart ? ModernUI::GLYPH_CHEVRON_LEFT : ModernUI::GLYPH_CHEVRON_RIGHT);
+
+		ModernUI::DrawGlyph(&dc, glyph, m_crChevronBT, m_dpi.Scale(10), ButtonColor());
+		return;
+	}
+
 	if(this->m_bMinimized)
 	{
 		m_chevronLeftButton.Draw(&dc, m_dpi, pWnd, m_crChevronBT, m_bMouseOverChevron, m_bMouseDownOnChevron);
@@ -489,6 +522,12 @@ void CDittoWindow::DrawCloseBtn(CWindowDC &dc, CWnd *pWnd)
 		return;
 	}
 	
+	if (ModernUI::HasGlyphFont())
+	{
+		ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_CLOSE, m_crCloseBT, m_dpi.Scale(10), ButtonColor());
+		return;
+	}
+
 	m_closeButton.Draw(&dc, m_dpi, pWnd, m_crCloseBT, m_bMouseOverClose, m_bMouseDownOnClose);
 }
 
@@ -499,6 +538,12 @@ void CDittoWindow::DrawMinimizeBtn(CWindowDC &dc, CWnd *pWnd)
 		return;
 	}
 
+	if (ModernUI::HasGlyphFont())
+	{
+		ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_MINIMIZE, m_crMinimizeBT, m_dpi.Scale(10), ButtonColor());
+		return;
+	}
+
 	m_minimizeButton.Draw(&dc, m_dpi, pWnd, m_crMinimizeBT, m_bMouseOverMinimize, m_bMouseDownOnMinimize);
 }
 
@@ -506,6 +551,12 @@ void CDittoWindow::DrawMaximizeBtn(CWindowDC &dc, CWnd *pWnd)
 {
 	if(m_bDrawMaximize == false)
 	{
+		return;
+	}
+
+	if (ModernUI::HasGlyphFont())
+	{
+		ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_MAXIMIZE, m_crMaximizeBT, m_dpi.Scale(10), ButtonColor());
 		return;
 	}
 
@@ -719,12 +770,12 @@ void CDittoWindow::SetCaptionOn(CWnd *pWnd, int nPos, bool bOnstartup, int capti
 	m_VertFont.DeleteObject();
 	m_VertFont.CreateFont(-m_dpi.Scale(captionFontSize), 0, -900, 0, 400, FALSE, FALSE, 0, DEFAULT_CHARSET,
 		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-		DEFAULT_PITCH | FF_SWISS, _T("Segoe UI"));
+		DEFAULT_PITCH | FF_SWISS, CGetSetOptions::GetFontFace());
 
 	m_HorFont.DeleteObject();
 	m_HorFont.CreateFont(-m_dpi.Scale(captionFontSize), 0, 0, 0, 500, FALSE, FALSE, 0, DEFAULT_CHARSET,
 		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-		DEFAULT_PITCH | FF_SWISS, _T("Segoe UI"));
+		DEFAULT_PITCH | FF_SWISS, CGetSetOptions::GetFontFace());
 
 	SetTitleTextHeight(pWnd);
 
@@ -892,11 +943,11 @@ void CDittoWindow::OnDpiChanged(CWnd *pParent, int dpi)
 
 	m_VertFont.CreateFont(-m_dpi.Scale(m_captionFontSize), 0, -900, 0, 400, FALSE, FALSE, 0, DEFAULT_CHARSET,
 		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-		DEFAULT_PITCH | FF_SWISS, _T("Segoe UI"));
+		DEFAULT_PITCH | FF_SWISS, CGetSetOptions::GetFontFace());
 
 	m_HorFont.CreateFont(-m_dpi.Scale(m_captionFontSize), 0, 0, 0, 500, FALSE, FALSE, 0, DEFAULT_CHARSET,
 		OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-		DEFAULT_PITCH | FF_SWISS, _T("Segoe UI"));
+		DEFAULT_PITCH | FF_SWISS, CGetSetOptions::GetFontFace());
 
 	m_closeButton.Reset();
 	m_closeButton.LoadStdImageDPI(m_dpi.GetDPI(), Close_Black_16_16, Close_Black_20_20, Close_Black_24_24, Close_Black_28, Close_Black_32_32, _T("PNG"), close_36, close_40, close_44, close_48, close_52, close_56);

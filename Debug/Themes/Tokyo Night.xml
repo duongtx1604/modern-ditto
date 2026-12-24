@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Folke Lemaitre" Notes = "github.com/folke/tokyonight.nvim (Apache-2.0)">
+	<CaptionLeft>RGB(36, 40, 59)</CaptionLeft>
+	<CaptionRight>RGB(36, 40, 59)</CaptionRight>
+	<CaptionLeftTopMost>RGB(36, 40, 59)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(36, 40, 59)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(110, 85, 41)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(110, 85, 41)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(169, 177, 214)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(36, 40, 59)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(36, 40, 59)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(192, 202, 245)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(192, 202, 245)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(59, 66, 97)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(52, 58, 86)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(192, 202, 245)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(192, 202, 245)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(143, 177, 248)</ClipPastedColor>
+	<SecondaryText>RGB(169, 177, 214)</SecondaryText>
+	<Border>RGB(59, 66, 97)</Border>
+	<BorderTopMost>RGB(59, 66, 97)</BorderTopMost>
+	<BorderNotConnected>RGB(110, 85, 41)</BorderNotConnected>
+	<GroupTreeBG>RGB(36, 40, 59)</GroupTreeBG>
+	<GroupTreeText>RGB(192, 202, 245)</GroupTreeText>
+	<DescriptionWindowBG>RGB(31, 35, 53)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(192, 202, 245)</DescriptionWindowText>
+	<MainWindowBG>RGB(36, 40, 59)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(31, 35, 53)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(192, 202, 245)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(143, 177, 248)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(143, 177, 248)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(36, 40, 59)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(83, 89, 115)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(114, 121, 152)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

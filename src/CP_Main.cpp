@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "CP_Main.h"
 #include "MainFrm.h"
+#include "ModernUI.h"
 #include "Misc.h"
 #include ".\cp_main.h"
 #include "server.h"
@@ -369,6 +370,8 @@ BOOL CCP_MainApp::InitInstance()
 	CString cs = GetVersionString(runningVersion);
 	cs.Insert(0, _T("InitInstance  -  Running Version - "));
 	Log(cs);
+
+	ModernUI::LoadBundledFonts();
 
 	CString csMutex("Ditto Is Now Running");
 	if(CGetSetOptions::GetIsPortableDitto() || CGetSetOptions::GetIsWindowsApp() || CGetSetOptions::GetIsChocolateyApp())

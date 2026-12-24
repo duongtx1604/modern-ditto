@@ -44,6 +44,9 @@ public:
 	
 	// DPI awareness
 	void SetDPI(CDPI* pDPI) { m_pDPI = pDPI; }
+
+	// Space (at 96 dpi) at the bottom of the parent that isn't covered by the list
+	void SetBottomReserve(int height) { m_bottomReserve = height; }
 	
 	// Get orientation
 	ScrollBarOrientation GetOrientation() const { return m_orientation; }
@@ -84,6 +87,7 @@ private:
 	int m_scrollBarWidth;
 	int m_scrollBarHoverWidth;
 	int m_cornerRadius;
+	int m_bottomReserve;
 	int m_minThumbSize;  // Min thumb width or height depending on orientation
 	
 	// State

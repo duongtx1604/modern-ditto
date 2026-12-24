@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Modern Ditto" Notes = "Pure black for OLED screens">
+	<CaptionLeft>RGB(0, 0, 0)</CaptionLeft>
+	<CaptionRight>RGB(0, 0, 0)</CaptionRight>
+	<CaptionLeftTopMost>RGB(0, 0, 0)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(0, 0, 0)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(90, 63, 9)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(90, 63, 9)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(161, 161, 161)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(0, 0, 0)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(0, 0, 0)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(237, 237, 237)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(237, 237, 237)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(38, 38, 38)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(27, 27, 27)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(237, 237, 237)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(237, 237, 237)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(82, 168, 255)</ClipPastedColor>
+	<SecondaryText>RGB(161, 161, 161)</SecondaryText>
+	<Border>RGB(51, 51, 51)</Border>
+	<BorderTopMost>RGB(51, 51, 51)</BorderTopMost>
+	<BorderNotConnected>RGB(90, 63, 9)</BorderNotConnected>
+	<GroupTreeBG>RGB(0, 0, 0)</GroupTreeBG>
+	<GroupTreeText>RGB(237, 237, 237)</GroupTreeText>
+	<DescriptionWindowBG>RGB(20, 20, 20)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(237, 237, 237)</DescriptionWindowText>
+	<MainWindowBG>RGB(0, 0, 0)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(20, 20, 20)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(237, 237, 237)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(82, 168, 255)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(82, 168, 255)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(0, 0, 0)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(71, 71, 71)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(118, 118, 118)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

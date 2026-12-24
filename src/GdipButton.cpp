@@ -30,6 +30,8 @@
 #include "CGdiPlusBitmap.h"
 #include "MemDC.h"
 #include "CP_Main.h"
+#include "CP_Main.h"
+#include "Options.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -42,6 +44,7 @@ static char THIS_FILE[] = __FILE__;
 
 CGdipButton::CGdipButton()
 {
+	m_glyph = ModernUI::GLYPH_NONE;
 	m_pStdImage = NULL;
 	m_pAltImage = NULL;
 
@@ -223,6 +226,11 @@ BOOL CGdipButton::LoadAltImage(UINT id, LPCTSTR pType)
 //=============================================================================
 HBRUSH CGdipButton::CtlColor(CDC* pScreenDC, UINT nCtlColor) 
 {
+	if (UseGlyph())
+	{
+		return NULL;
+	}
+
 	if(!m_bHaveBitmaps)
 	{
 		if(!m_pStdImage)
@@ -520,12 +528,36 @@ BOOL CGdipButton::OnEraseBkgnd(CDC* pDC)
 	return TRUE;
 }
 
+void CGdipButton::DrawGlyphButton(CDC* pDC, bool pressed)
+{
+	const CTheme &theme = CGetSetOptions::m_Theme;
+	const COLORREF background = theme.MainWindowBG();
+	const COLORREF text = theme.ListBoxEvenRowsText();
+
+	CRect rect;
+	GetClientRect(rect);
+	pDC->FillSolidRect(rect, background);
+
+	if (pressed || m_bIsHovering)
+	{
+		ModernUI::FillRoundRect(pDC, rect, rect.Height() / 6, ModernUI::Blend(background, text, pressed ? 16 : 9));
+	}
+
+	ModernUI::DrawGlyph(pDC, m_glyph, rect, MulDiv(rect.Height(), 15, 28), ModernUI::Blend(text, background, m_bIsDisabled ? 60 : 20));
+}
+
 //=============================================================================
 // Paint the button depending on the state of the mouse
 //=============================================================================
 void CGdipButton::DrawItem(LPDRAWITEMSTRUCT lpDIS) 
 {
 	CDC* pDC = CDC::FromHandle(lpDIS->hDC);
+
+	if (UseGlyph())
+	{
+		DrawGlyphButton(pDC, (lpDIS->itemState & ODS_SELECTED) != 0);
+		return;
+	}
 
 	// handle disabled state
 	if(m_bIsDisabled)

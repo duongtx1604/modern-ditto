@@ -57,6 +57,7 @@ public:
 #define PATH_LOG_FILE		2
 #define PATH_LANGUAGE		3
 #define PATH_THEMES			8
+#define PATH_FONTS			14
 #define PATH_ADDINS			9
 #define PATH_DRAG_FILES		10
 #define PATH_CLIP_DIFF		11
@@ -265,6 +266,7 @@ public:
 	static void		SetDisableRecieve(BOOL bVal);
 
 	static BOOL		GetFont(LOGFONT &font);
+	static CString	GetFontFace();
 	static void		SetFont(LOGFONT &font);
 
 	static BOOL		m_bDrawThumbnail;

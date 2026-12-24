@@ -94,6 +94,7 @@ Name: AddFireWallException; Description: Add Windows Firewall exception for Ditt
 
 Source: ..\Debug\Language\*; DestDir: {app}\Language; BeforeInstall: BeforeLanguageInstall()
 Source: ..\Debug\Themes\*; DestDir: {app}\Themes
+Source: ..\Debug\Fonts\*; DestDir: {app}\Fonts
 
 [Icons]
 Name: {group}\Ditto; Filename: {app}\Ditto.exe

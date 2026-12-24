@@ -1,0 +1,36 @@
+<Ditto_Theme_File Version = "3" Author = "Sainnhe Park" Notes = "github.com/sainnhe/everforest (MIT)">
+	<CaptionLeft>RGB(45, 53, 59)</CaptionLeft>
+	<CaptionRight>RGB(45, 53, 59)</CaptionRight>
+	<CaptionLeftTopMost>RGB(45, 53, 59)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(45, 53, 59)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(115, 92, 41)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(115, 92, 41)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(157, 169, 160)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(45, 53, 59)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(45, 53, 59)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(223, 214, 194)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(223, 214, 194)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(71, 82, 88)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(63, 73, 79)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(223, 214, 194)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(223, 214, 194)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(181, 202, 148)</ClipPastedColor>
+	<SecondaryText>RGB(157, 169, 160)</SecondaryText>
+	<Border>RGB(79, 88, 94)</Border>
+	<BorderTopMost>RGB(79, 88, 94)</BorderTopMost>
+	<BorderNotConnected>RGB(115, 92, 41)</BorderNotConnected>
+	<GroupTreeBG>RGB(45, 53, 59)</GroupTreeBG>
+	<GroupTreeText>RGB(223, 214, 194)</GroupTreeText>
+	<DescriptionWindowBG>RGB(52, 63, 68)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(223, 214, 194)</DescriptionWindowText>
+	<MainWindowBG>RGB(45, 53, 59)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(52, 63, 68)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(223, 214, 194)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(181, 202, 148)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(181, 202, 148)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(45, 53, 59)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(98, 101, 100)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(134, 134, 126)</ScrollBarThumbHover>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

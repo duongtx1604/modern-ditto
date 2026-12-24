@@ -57,7 +57,7 @@ BOOL CAbout::OnInitDialog()
 {
 	CPropertyPage::OnInitDialog();
 
-	m_List.AddString(_T("Ditto"));
+	m_List.AddString(_T("Modern Ditto - a modern looking fork of Ditto"));
 
 	auto runningVersion = GetRunningVersion();
 	CString cs = GetVersionString(runningVersion);
@@ -88,6 +88,8 @@ BOOL CAbout::OnInitDialog()
 
 	m_List.AddString(_T("Credits"));
 	
+	cs = "    Original project - https://github.com/sabrogden/Ditto";
+	m_List.AddString(cs);
 	cs = "    Authors - Scott Brogden, sabrogden@users.sourceforge.net";
 	m_List.AddString(cs);
 	cs = "            - Kevin Edwards, ingenuus@users.sourceforge.net";
@@ -123,7 +125,7 @@ BOOL CAbout::OnInitDialog()
 	rect.top = rect.bottom + 5;
 	rect.bottom = rect.top + 5;
 	m_Link.MoveWindow(rect);
-	m_Link.SetURL(_T("https://ditto-cp.sourceforge.io/"));
+	m_Link.SetURL(_T("https://github.com/duongtx1604/modern-ditto"));
 		
 	return TRUE;  // return TRUE unless you set the focus to a control
 	              // EXCEPTION: OCX Property Pages should return FALSE

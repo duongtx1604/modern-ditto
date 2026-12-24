@@ -12,6 +12,8 @@ env:
 
 jobs:
   build:
+    # releases to chocolatey/signpath, only for the original project
+    if: github.repository == 'sabrogden/Ditto'
     runs-on: windows-latest
 
     steps:
