@@ -502,12 +502,37 @@ namespace
 		return (LRESULT)BrushOf(hdc, background);
 	}
 
-	LRESULT CALLBACK DialogProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR)
+	// Property pages get the font of windows, which can miss letters of the language used in Ditto
+	HFONT UseReadableFont(HWND dialog)
+	{
+		LOGFONT lf;
+		if (::GetObject(FontOf(dialog), sizeof(lf), &lf) == 0 || _tcsicmp(lf.lfFaceName, _T("Segoe UI")) == 0)
+			return NULL;
+
+		lstrcpyn(lf.lfFaceName, _T("Segoe UI"), LF_FACESIZE);
+		lf.lfCharSet = DEFAULT_CHARSET;
+		HFONT font = ::CreateFontIndirect(&lf);
+		::SendMessage(dialog, WM_SETFONT, (WPARAM)font, FALSE);
+		for (HWND child = ::GetWindow(dialog, GW_CHILD); child != NULL; child = ::GetWindow(child, GW_HWNDNEXT))
+		{
+			if (IsClass(child, _T("#32770")) == false)
+				::SendMessage(child, WM_SETFONT, (WPARAM)font, FALSE);
+		}
+		return font;
+	}
+
+	LRESULT CALLBACK DialogProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR font)
 	{
 		switch (msg)
 		{
 		case WM_NCDESTROY:
 			::RemoveWindowSubclass(hWnd, DialogProc, id);
+			if (font != 0)
+			{
+				const LRESULT result = ::DefSubclassProc(hWnd, msg, wParam, lParam);
+				::DeleteObject((HFONT)font);
+				return result;
+			}
 			break;
 
 		case WM_ERASEBKGND:
@@ -610,7 +635,7 @@ namespace ModernDialog
 	void Style(HWND dialog)
 	{
 		::EnableThemeDialogTexture(dialog, ETDT_DISABLE);
-		::SetWindowSubclass(dialog, DialogProc, DIALOG_SUBCLASS, 0);
+		::SetWindowSubclass(dialog, DialogProc, DIALOG_SUBCLASS, (DWORD_PTR)UseReadableFont(dialog));
 
 		for (HWND child = ::GetWindow(dialog, GW_CHILD); child != NULL; child = ::GetWindow(child, GW_HWNDNEXT))
 		{

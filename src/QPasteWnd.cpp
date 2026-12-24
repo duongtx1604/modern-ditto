@@ -2,6 +2,7 @@
 // PVS-Studio Static Code Analyzer for C, C++ and C#: http://www.viva64.com
 
 #include "stdafx.h"
+#include "ModernMenu.h"
 #include "..\Shared\Tokenizer.h"
 #include ".\qpastewnd.h"
 #include "ActionEnums.h"
@@ -95,6 +96,8 @@ CQPasteWnd::CQPasteWnd()
 	m_lastDbWrite = 0;
 	m_pendingRefresh = false;
 	m_lastNonActiveMouseMove = 0;
+	m_liveMenu = NULL;
+	m_highlightedMenuItem = 0;
 }
 
 CQPasteWnd::~CQPasteWnd()
@@ -104,8 +107,11 @@ CQPasteWnd::~CQPasteWnd()
 #define QUICK_THEME_START_ID 5200
 #define MAX_QUICK_THEMES 99
 #define QUICK_FONT_START_ID 5300
-// Segoe UI comes with windows, the others are in the Fonts folder
-static const LPCTSTR QUICK_FONTS[] = { _T("Segoe UI"), _T("Inter"), _T("Geist"), _T("Be Vietnam Pro"), _T("JetBrains Mono") };
+#define QUICK_FONT_SIZE_START_ID 5350
+// The fonts come with windows or are in the Fonts folder, the ones that are missing are not listed
+static const LPCTSTR QUICK_FONTS[] = { _T("Segoe UI"), _T("Segoe UI Variable Text"), _T("Inter"), _T("Geist"), _T("Be Vietnam Pro"), _T("Manrope"),
+	_T("Nunito"), _T("Lexend"), _T("IBM Plex Sans"), _T("Bahnschrift"), _T("JetBrains Mono"), _T("Cascadia Code") };
+static const int QUICK_FONT_SIZES[] = { 8, 9, 10, 11, 12, 14, 16 };
 
 BEGIN_MESSAGE_MAP(CQPasteWnd, CWndEx)
 	//{{AFX_MSG_MAP(CQPasteWnd)
@@ -175,7 +181,9 @@ BEGIN_MESSAGE_MAP(CQPasteWnd, CWndEx)
 	ON_COMMAND(ID_MENU_HELP, OnMenuHelp)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_FONT, OnMenuQuickoptionsFont)
 	ON_COMMAND_RANGE(QUICK_THEME_START_ID, QUICK_THEME_START_ID + MAX_QUICK_THEMES, OnQuickTheme)
-	ON_COMMAND_RANGE(QUICK_FONT_START_ID, QUICK_FONT_START_ID + _countof(QUICK_FONTS), OnQuickFont)
+	ON_COMMAND_RANGE(QUICK_FONT_START_ID, QUICK_FONT_START_ID + _countof(QUICK_FONTS) - 1, OnQuickFont)
+	ON_COMMAND_RANGE(QUICK_FONT_SIZE_START_ID, QUICK_FONT_SIZE_START_ID + _countof(QUICK_FONT_SIZES) - 1, OnQuickFontSize)
+	ON_WM_MENUSELECT()
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_SHOWTHUMBNAILS, OnMenuQuickoptionsShowthumbnails)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_DRAWRTFTEXT, OnMenuQuickoptionsDrawrtftext)
 	ON_COMMAND(ID_MENU_QUICKOPTIONS_PASTECLIPAFTERSELECTION, OnMenuQuickoptionsPasteclipafterselection)
@@ -1785,7 +1793,7 @@ void CQPasteWnd::ShowRightClickMenu()
 			cmSubMenu->CheckMenuItem(ID_MENU_SHOWSTARREDCLIPS, MF_CHECKED);
 		}
 
-		cmSubMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this, NULL);
+		ModernMenu::Track(cmSubMenu->m_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this->m_hWnd);
 	}
 }
 
@@ -2766,51 +2774,196 @@ void CQPasteWnd::ApplyDisplayFont(LOGFONT &font)
 	SetLinesPerRow(CGetSetOptions::GetLinesPerRow(), true, true);
 }
 
-// Theme and font pickers, added next to "Select Font"
+// Theme, font and text size, first in the menu of the ... button
 void CQPasteWnd::AddAppearanceMenus(CMenu *pMenu)
 {
-	CMenu *pOptions = NULL;
-	int fontPos = -1;
-	for (int i = 0; i < pMenu->GetMenuItemCount() && fontPos < 0; i++)
-	{
-		pOptions = pMenu->GetSubMenu(i);
-		for (int j = 0; pOptions != NULL && j < pOptions->GetMenuItemCount(); j++)
-		{
-			if (pOptions->GetMenuItemID(j) == ID_MENU_QUICKOPTIONS_FONT)
-			{
-				fontPos = j;
-				break;
-			}
-		}
-	}
-	if (fontPos < 0)
-		return;
-
 	CTheme::GetThemeFiles(m_menuThemes);
 	m_menuThemes.InsertAt(0, MODERN_DARK_THEME);
 	m_menuThemes.InsertAt(0, MODERN_LIGHT_THEME);
 	m_menuThemes.InsertAt(0, _T(""));
 
-	const CString currentTheme = CGetSetOptions::GetTheme();
 	CMenu themes;
 	themes.CreatePopupMenu();
 	for (INT_PTR i = 0; i < m_menuThemes.GetCount() && i <= MAX_QUICK_THEMES; i++)
 	{
 		CString text = i == 0 ? theApp.m_Language.GetString("FollowWindowsTheme", "(Follow windows light/dark themes)") : m_menuThemes[i];
-		themes.AppendMenu(MF_STRING | (m_menuThemes[i] == currentTheme ? MF_CHECKED : 0), QUICK_THEME_START_ID + i, text);
+		themes.AppendMenu(MF_STRING, QUICK_THEME_START_ID + i, text);
+		if (i == 2)
+			themes.AppendMenu(MF_SEPARATOR);
 	}
 
-	const CString currentFont = CGetSetOptions::GetFontFace();
 	CMenu fonts;
 	fonts.CreatePopupMenu();
 	for (UINT i = 0; i < _countof(QUICK_FONTS); i++)
 	{
-		fonts.AppendMenu(MF_STRING | (currentFont == QUICK_FONTS[i] ? MF_CHECKED : 0), QUICK_FONT_START_ID + i, QUICK_FONTS[i]);
+		if (IsFontAvailable(QUICK_FONTS[i]))
+			fonts.AppendMenu(MF_STRING, QUICK_FONT_START_ID + i, QUICK_FONTS[i]);
+	}
+	fonts.AppendMenu(MF_SEPARATOR);
+	fonts.AppendMenu(MF_STRING, ID_MENU_QUICKOPTIONS_FONT, theApp.m_Language.GetString("MoreFonts", "More fonts..."));
+
+	CMenu sizes;
+	sizes.CreatePopupMenu();
+	for (UINT i = 0; i < _countof(QUICK_FONT_SIZES); i++)
+	{
+		CString text;
+		text.Format(_T("%d"), QUICK_FONT_SIZES[i]);
+		sizes.AppendMenu(MF_STRING, QUICK_FONT_SIZE_START_ID + i, text);
 	}
 
-	//the options menu owns the popups after this
-	pOptions->InsertMenu(fontPos, MF_BYPOSITION | MF_POPUP, (UINT_PTR)fonts.Detach(), theApp.m_Language.GetString("QuickFont", "Font"));
-	pOptions->InsertMenu(fontPos, MF_BYPOSITION | MF_POPUP, (UINT_PTR)themes.Detach(), theApp.m_Language.GetString("QuickTheme", "Theme"));
+	//the menu owns the popups after this
+	pMenu->InsertMenu(0, MF_BYPOSITION | MF_POPUP, (UINT_PTR)sizes.Detach(), theApp.m_Language.GetString("QuickFontSize", "Text Size"));
+	pMenu->InsertMenu(0, MF_BYPOSITION | MF_POPUP, (UINT_PTR)fonts.Detach(), theApp.m_Language.GetString("QuickFont", "Font"));
+	pMenu->InsertMenu(0, MF_BYPOSITION | MF_POPUP, (UINT_PTR)themes.Detach(), theApp.m_Language.GetString("QuickTheme", "Theme"));
+}
+
+bool CQPasteWnd::IsFontAvailable(LPCTSTR name)
+{
+	LOGFONT lf = {};
+	lf.lfCharSet = DEFAULT_CHARSET;
+	lstrcpyn(lf.lfFaceName, name, LF_FACESIZE);
+	CClientDC dc(this);
+	bool found = false;
+	::EnumFontFamiliesEx(dc, &lf, [](const LOGFONT *, const TEXTMETRIC *, DWORD, LPARAM param) -> int
+	{
+		*(bool *)param = true;
+		return 0;
+	}, (LPARAM)&found, 0);
+	return found;
+}
+
+// Settings that show their result immediately, the menu stays open after choosing one of these
+bool CQPasteWnd::IsLiveMenuItem(UINT id)
+{
+	if (id >= QUICK_THEME_START_ID && id < QUICK_FONT_SIZE_START_ID + _countof(QUICK_FONT_SIZES))
+		return true;
+
+	switch (id)
+	{
+	case ID_MENU_LINESPERROW_1:
+	case ID_MENU_LINESPERROW_2:
+	case ID_MENU_LINESPERROW_3:
+	case ID_MENU_LINESPERROW_4:
+	case ID_MENU_LINESPERROW_5:
+	case ID_MENU_TRANSPARENCY_NONE:
+	case ID_MENU_TRANSPARENCY_5:
+	case ID_MENU_TRANSPARENCY_10:
+	case ID_MENU_TRANSPARENCY_15:
+	case ID_MENU_TRANSPARENCY_20:
+	case ID_MENU_TRANSPARENCY_25:
+	case ID_MENU_TRANSPARENCY_30:
+	case ID_TRANSPARENCY_35:
+	case ID_MENU_TRANSPARENCY_40:
+	case ID_TRANSPARENCY_INCREASE:
+	case ID_TRANSPARENCY_DECREASE:
+	case ID_TRANSPARENCY_TOGGLE:
+	case ID_VIEWCAPTIONBARON_TOP:
+	case ID_VIEWCAPTIONBARON_RIGHT:
+	case ID_VIEWCAPTIONBARON_BOTTOM:
+	case ID_VIEWCAPTIONBARON_LEFT:
+	case ID_MENU_POSITIONING_ATCARET:
+	case ID_MENU_POSITIONING_ATCURSOR:
+	case ID_MENU_POSITIONING_ATPREVIOUSPOSITION:
+	case ID_MENU_QUICKOPTIONS_SHOWTHUMBNAILS:
+	case ID_MENU_QUICKOPTIONS_DRAWRTFTEXT:
+	case ID_MENU_ALLWAYSONTOP:
+	case ID_MENU_AUTOHIDE:
+		return true;
+	}
+	return false;
+}
+
+void CQPasteWnd::ClearLiveMenuChecks(CMenu *pMenu)
+{
+	for (int i = 0; i < pMenu->GetMenuItemCount(); i++)
+	{
+		CMenu *pSubMenu = pMenu->GetSubMenu(i);
+		if (pSubMenu != NULL)
+			ClearLiveMenuChecks(pSubMenu);
+		else if (IsLiveMenuItem(pMenu->GetMenuItemID(i)))
+			pMenu->CheckMenuItem(i, MF_BYPOSITION | MF_UNCHECKED);
+	}
+}
+
+void CQPasteWnd::UpdateLiveMenuChecks(CMenu *pMenu)
+{
+	ClearLiveMenuChecks(pMenu);
+	SetMenuChecks(pMenu);
+
+	const CString theme = CGetSetOptions::GetTheme();
+	for (INT_PTR i = 0; i < m_menuThemes.GetCount() && i <= MAX_QUICK_THEMES; i++)
+	{
+		if (m_menuThemes[i] == theme)
+			pMenu->CheckMenuItem(QUICK_THEME_START_ID + (UINT)i, MF_CHECKED);
+	}
+
+	LOGFONT font;
+	CGetSetOptions::GetFont(font);
+	for (UINT i = 0; i < _countof(QUICK_FONTS); i++)
+	{
+		if (_tcsicmp(font.lfFaceName, QUICK_FONTS[i]) == 0)
+			pMenu->CheckMenuItem(QUICK_FONT_START_ID + i, MF_CHECKED);
+	}
+
+	const int size = MulDiv(abs(font.lfHeight), 72, 96);
+	for (UINT i = 0; i < _countof(QUICK_FONT_SIZES); i++)
+	{
+		if (QUICK_FONT_SIZES[i] == size)
+			pMenu->CheckMenuItem(QUICK_FONT_SIZE_START_ID + i, MF_CHECKED);
+	}
+}
+
+// Runs the command without closing the menu. Returns false for the items that work the normal way
+bool CQPasteWnd::RunLiveMenuItem(UINT id)
+{
+	if (m_liveMenu == NULL || IsLiveMenuItem(id) == false)
+		return false;
+
+	SendMessage(WM_COMMAND, id);
+	UpdateLiveMenuChecks(m_liveMenu);
+
+	ModernMenu::Refresh(m_liveMenu->m_hMenu);
+	return true;
+}
+
+CQPasteWnd *CQPasteWnd::m_liveMenuOwner = NULL;
+
+LRESULT CALLBACK CQPasteWnd::LiveMenuHook(int code, WPARAM wParam, LPARAM lParam)
+{
+	if (code == MSGF_MENU && m_liveMenuOwner != NULL)
+	{
+		const MSG *msg = (const MSG *)lParam;
+		if (msg->message == WM_LBUTTONDOWN || msg->message == WM_LBUTTONDBLCLK || msg->message == WM_LBUTTONUP)
+		{
+			const HWND hWnd = ::WindowFromPoint(msg->pt);
+			TCHAR name[16] = {};
+			::GetClassName(hWnd, name, _countof(name));
+			if (_tcscmp(name, _T("#32768")) == 0)
+			{
+				const HMENU hMenu = (HMENU)::SendMessage(hWnd, MN_GETHMENU, 0, 0);
+				const int pos = ::MenuItemFromPoint(NULL, hMenu, msg->pt);
+				const UINT id = pos >= 0 ? ::GetMenuItemID(hMenu, pos) : -1;
+				if (id != -1 && IsLiveMenuItem(id))
+				{
+					if (msg->message == WM_LBUTTONUP)
+						m_liveMenuOwner->RunLiveMenuItem(id);
+					return 1;
+				}
+			}
+		}
+		else if (msg->message == WM_KEYDOWN && (msg->wParam == VK_RETURN || msg->wParam == VK_SPACE))
+		{
+			if (m_liveMenuOwner->RunLiveMenuItem(m_liveMenuOwner->m_highlightedMenuItem))
+				return 1;
+		}
+	}
+	return ::CallNextHookEx(NULL, code, wParam, lParam);
+}
+
+void CQPasteWnd::OnMenuSelect(UINT nItemID, UINT nFlags, HMENU hSysMenu)
+{
+	CWndEx::OnMenuSelect(nItemID, nFlags, hSysMenu);
+	m_highlightedMenuItem = (nFlags & MF_POPUP) ? 0 : nItemID;
 }
 
 void CQPasteWnd::OnQuickTheme(UINT id)
@@ -2834,6 +2987,14 @@ void CQPasteWnd::OnQuickFont(UINT id)
 	LOGFONT font;
 	CGetSetOptions::GetFont(font);
 	lstrcpyn(font.lfFaceName, QUICK_FONTS[index], LF_FACESIZE);
+	ApplyDisplayFont(font);
+}
+
+void CQPasteWnd::OnQuickFontSize(UINT id)
+{
+	LOGFONT font;
+	CGetSetOptions::GetFont(font);
+	font.lfHeight = -MulDiv(QUICK_FONT_SIZES[id - QUICK_FONT_SIZE_START_ID], 96, 72);
 	ApplyDisplayFont(font);
 }
 
@@ -7424,10 +7585,20 @@ void CQPasteWnd::OnSystemButton()
 
 		theApp.m_Language.UpdateRightClickMenu(cmSubMenu);
 
-		SetMenuChecks(cmSubMenu);
 		AddAppearanceMenus(cmSubMenu);
+		UpdateLiveMenuChecks(cmSubMenu);
 
-		cmSubMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this, NULL);
+		m_liveMenu = cmSubMenu;
+		m_liveMenuOwner = this;
+		m_highlightedMenuItem = 0;
+		HHOOK hook = ::SetWindowsHookEx(WH_MSGFILTER, LiveMenuHook, NULL, ::GetCurrentThreadId());
+
+		ModernMenu::Track(cmSubMenu->m_hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RIGHTBUTTON, pp.x, pp.y, this->m_hWnd);
+
+		if (hook != NULL)
+			::UnhookWindowsHookEx(hook);
+		m_liveMenuOwner = NULL;
+		m_liveMenu = NULL;
 	}
 }
 

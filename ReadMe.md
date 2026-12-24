@@ -2,7 +2,7 @@
 
 A modern look for [Ditto](https://github.com/sabrogden/Ditto), the Windows clipboard manager. It is still a small native Win32 app: no Electron, no WebView, no background browser process.
 
-**[⬇ Download the portable zip (6 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Tiếng Việt](ReadMe.vi.md)
+**[⬇ Download the portable zip (7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Tiếng Việt](ReadMe.vi.md)
 
 Unzip it anywhere and run `Ditto.exe`. No installer, no admin rights. For 64-bit Windows.
 
@@ -18,16 +18,20 @@ Same clips, same window size, both with their default settings. The third pictur
 |---|---|---|
 | Search | Small field at the bottom | Large field on top |
 | Clip rows | Text and position number | Also shows the age of the clip and its key, with rounded hover and selection |
-| Changing the theme | In the Options window | From the popup, shown immediately |
+| Theme, font and text size | In the Options window or a font dialog | From the **…** menu, shown immediately while the menu stays open |
 | Options window | Standard Windows look | Follows the theme you use |
-| Bundled fonts | None | Inter, Geist, Be Vietnam Pro, JetBrains Mono |
+| Bundled fonts | None | 8, all with Vietnamese support |
 | Memory while hidden | 7.1 MB | 7.1–7.2 MB |
 
-### Search and switch themes in place
+### Change the look without closing anything
+
+![Trying themes, fonts and text sizes from the menu while it stays open](docs/quick-menu.gif)
+
+Click **…** at the bottom of the popup. Theme, font, text size, lines per clip, transparency and thumbnails apply the moment you click them, and the menu stays open so you can keep trying. Click outside or press Esc when you like the result. Everything else is in **Options**.
+
+### Search as you type
 
 ![Typing "git" in the search field, then trying seven themes](docs/demo.gif)
-
-Click **…** in the popup, then **Quick Options › Theme** or **Font**.
 
 ### Options with a sidebar
 
@@ -40,6 +44,8 @@ Press **F3** on a clip to see all of it.
 ![The clip preview in Ditto and in Modern Ditto](docs/compare-preview.png)
 
 > Modern Ditto is an unofficial fork. For the original app, its installer and its releases, go to [sabrogden/Ditto](https://github.com/sabrogden/Ditto).
+
+The interface is available in more than 30 languages, now also in Vietnamese (**Options › General › Language**).
 
 Everything Ditto does, such as groups, search, hot keys, special paste and network sharing, is still there. By default the app follows the light and dark mode of Windows.
 
@@ -64,9 +70,9 @@ To make your own theme, copy a file in the `Themes` folder and change its colors
 
 ## Fonts
 
-![The same popup in Segoe UI, Inter, Geist, Be Vietnam Pro and JetBrains Mono](docs/fonts.png)
+![The same popup in the eight bundled fonts](docs/fonts.png)
 
-[Inter](https://github.com/rsms/inter), [Geist](https://github.com/vercel/geist-font), [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) are included, all with Vietnamese support. Segoe UI stays the default. The fonts are loaded only for Modern Ditto and are not installed in Windows. Any other installed font can be chosen with **Quick Options › Select Font**.
+[Inter](https://github.com/rsms/inter), [Geist](https://github.com/vercel/geist-font), [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro), [Manrope](https://github.com/googlefonts/manrope), [Nunito](https://github.com/googlefonts/nunito), [Lexend](https://github.com/googlefonts/lexend), [IBM Plex Sans](https://github.com/IBM/plex) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) are included, all with Vietnamese support. The menu also lists Segoe UI Variable, Bahnschrift and Cascadia Code when Windows has them. Segoe UI stays the default. The fonts are loaded only for Modern Ditto and are not installed in Windows. Any other installed font can be chosen with **Font › More fonts...**
 
 ## Speed
 

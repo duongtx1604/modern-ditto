@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ModernMenu.h"
 #include "CP_Main.h"
 #include "DeleteClipData.h"
 #include "afxdialogex.h"
@@ -1078,7 +1079,7 @@ void CDeleteClipData::OnContextMenu(CWnd* pWnd, CPoint point)
 
 	if (pContextMenu != nullptr)
 	{
-		int nID = pContextMenu->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD, point.x, point.y, this);
+		int nID = ModernMenu::Track(pContextMenu->m_hMenu, TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD, point.x, point.y, this->m_hWnd);
 
 		switch (nID)
 		{
