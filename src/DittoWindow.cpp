@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include ".\dittowindow.h"
 #include "CP_Main.h"
 #include "Options.h"
@@ -274,6 +275,13 @@ void CDittoWindow::DoNcPaint(CWnd *pWnd)
 		dc.Draw3dRect(rcBorder, innerBorder, innerBorder);
 		rcBorder.DeflateRect(1, 1, 1, 1);
 	}
+	if (m_roundedCorners)
+	{
+		ThemeDecor::Fill(pWnd->m_hWnd, dc.m_hDC, CRect(0, 0, lWidth, border), true);
+		ThemeDecor::Fill(pWnd->m_hWnd, dc.m_hDC, CRect(0, rcFrame.Height() - border, lWidth, rcFrame.Height()), true);
+		ThemeDecor::Fill(pWnd->m_hWnd, dc.m_hDC, CRect(0, 0, border, rcFrame.Height()), true);
+		ThemeDecor::Fill(pWnd->m_hWnd, dc.m_hDC, CRect(lWidth - border, 0, lWidth, rcFrame.Height()), true);
+	}
 
 	int iconArea = 0;
 	int index = 0;
@@ -419,8 +427,12 @@ void CDittoWindow::DoNcPaint(CWnd *pWnd)
 	HBRUSH leftColor = CreateSolidBrush(m_CaptionColorLeft);
 	HBRUSH rightColor = CreateSolidBrush(m_CaptionColorRight);	
 
-	::FillRect(dc, &leftRect, leftColor);
-	::FillRect(dc, &rightRect, rightColor);
+	//a caption with its own color shows a warning, for example when not connected to the clipboard
+	const COLORREF themeColor = CGetSetOptions::m_Theme.MainWindowBG();
+	if (m_CaptionColorLeft != themeColor || ThemeDecor::Fill(pWnd->m_hWnd, dc.m_hDC, leftRect, true) == false)
+		::FillRect(dc, &leftRect, leftColor);
+	if (m_CaptionColorRight != themeColor || ThemeDecor::Fill(pWnd->m_hWnd, dc.m_hDC, rightRect, true) == false)
+		::FillRect(dc, &rightRect, rightColor);
 
 	DeleteObject(leftColor);
 	DeleteObject(rightColor);
@@ -481,6 +493,22 @@ COLORREF CDittoWindow::ButtonColor() const
 	return ModernUI::Blend(m_CaptionColorRight, dark ? RGB(255, 255, 255) : RGB(0, 0, 0), 65);
 }
 
+void CDittoWindow::DrawButton(CWindowDC &dc, int glyph, const CRect &rc)
+{
+	COLORREF color = ButtonColor();
+	//not on a caption with a warning color
+	if (ThemeDecor::IsActive() && m_CaptionColorRight == CGetSetOptions::m_Theme.MainWindowBG())
+	{
+		const int size = m_dpi.Scale(20);
+		const CPoint topLeft(rc.CenterPoint().x - size / 2, rc.CenterPoint().y - size / 2);
+		ThemeDecor::DrawChip(&dc, CRect(topLeft, CSize(size, size)));
+		color = CGetSetOptions::m_Theme.ListBoxEvenRowsText();
+		//twice, the thin lines are pale at this size
+		ModernUI::DrawGlyph(&dc, (ModernUI::Glyph)glyph, rc, m_dpi.Scale(9), color);
+	}
+	ModernUI::DrawGlyph(&dc, (ModernUI::Glyph)glyph, rc, m_dpi.Scale(9), color);
+}
+
 void CDittoWindow::DrawChevronBtn(CWindowDC &dc, CWnd *pWnd)
 {
 	if(m_bDrawChevron == false)
@@ -496,7 +524,7 @@ void CDittoWindow::DrawChevronBtn(CWindowDC &dc, CWnd *pWnd)
 			(towardsStart ? ModernUI::GLYPH_CHEVRON_UP : ModernUI::GLYPH_CHEVRON_DOWN) :
 			(towardsStart ? ModernUI::GLYPH_CHEVRON_LEFT : ModernUI::GLYPH_CHEVRON_RIGHT);
 
-		ModernUI::DrawGlyph(&dc, glyph, m_crChevronBT, m_dpi.Scale(10), ButtonColor());
+		DrawButton(dc, glyph, m_crChevronBT);
 		return;
 	}
 
@@ -524,7 +552,7 @@ void CDittoWindow::DrawCloseBtn(CWindowDC &dc, CWnd *pWnd)
 	
 	if (ModernUI::HasGlyphFont())
 	{
-		ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_CLOSE, m_crCloseBT, m_dpi.Scale(10), ButtonColor());
+		DrawButton(dc, ModernUI::GLYPH_CLOSE, m_crCloseBT);
 		return;
 	}
 
@@ -540,7 +568,7 @@ void CDittoWindow::DrawMinimizeBtn(CWindowDC &dc, CWnd *pWnd)
 
 	if (ModernUI::HasGlyphFont())
 	{
-		ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_MINIMIZE, m_crMinimizeBT, m_dpi.Scale(10), ButtonColor());
+		DrawButton(dc, ModernUI::GLYPH_MINIMIZE, m_crMinimizeBT);
 		return;
 	}
 
@@ -556,7 +584,7 @@ void CDittoWindow::DrawMaximizeBtn(CWindowDC &dc, CWnd *pWnd)
 
 	if (ModernUI::HasGlyphFont())
 	{
-		ModernUI::DrawGlyph(&dc, ModernUI::GLYPH_MAXIMIZE, m_crMaximizeBT, m_dpi.Scale(10), ButtonColor());
+		DrawButton(dc, ModernUI::GLYPH_MAXIMIZE, m_crMaximizeBT);
 		return;
 	}
 

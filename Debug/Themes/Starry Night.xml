@@ -1,0 +1,38 @@
+<Ditto_Theme_File Version = "3" Author = "Modern Ditto" Notes = "Drawing made by the app" Decoration = "stars">
+	<CaptionLeft>RGB(15, 16, 25)</CaptionLeft>
+	<CaptionRight>RGB(15, 16, 25)</CaptionRight>
+	<CaptionLeftTopMost>RGB(15, 16, 25)</CaptionLeftTopMost>
+	<CaptionRightTopMost>RGB(15, 16, 25)</CaptionRightTopMost>
+	<CaptionLeftNotConnected>RGB(98, 72, 23)</CaptionLeftNotConnected>
+	<CaptionRightNotConnected>RGB(98, 72, 23)</CaptionRightNotConnected>
+	<CaptionTextColor>RGB(232, 232, 244)</CaptionTextColor>
+	<ListBoxOddRowsBG>RGB(15, 16, 25)</ListBoxOddRowsBG>
+	<ListBoxEvenRowsBG>RGB(15, 16, 25)</ListBoxEvenRowsBG>
+	<ListBoxOddRowsText>RGB(232, 232, 244)</ListBoxOddRowsText>
+	<ListBoxEvenRowsText>RGB(232, 232, 244)</ListBoxEvenRowsText>
+	<ListBoxSelectedBG>RGB(36, 38, 64)</ListBoxSelectedBG>
+	<ListBoxSelectedNoFocusBG>RGB(30, 31, 52)</ListBoxSelectedNoFocusBG>
+	<ListBoxSelectedText>RGB(232, 232, 244)</ListBoxSelectedText>
+	<ListBoxSelectedNoFocusText>RGB(232, 232, 244)</ListBoxSelectedNoFocusText>
+	<ClipPastedColor>RGB(179, 184, 245)</ClipPastedColor>
+	<SecondaryText>RGB(164, 166, 196)</SecondaryText>
+	<Border>RGB(56, 58, 92)</Border>
+	<BorderTopMost>RGB(56, 58, 92)</BorderTopMost>
+	<BorderNotConnected>RGB(98, 72, 23)</BorderNotConnected>
+	<GroupTreeBG>RGB(15, 16, 25)</GroupTreeBG>
+	<GroupTreeText>RGB(232, 232, 244)</GroupTreeText>
+	<DescriptionWindowBG>RGB(25, 26, 40)</DescriptionWindowBG>
+	<DescriptionWindowText>RGB(232, 232, 244)</DescriptionWindowText>
+	<MainWindowBG>RGB(15, 16, 25)</MainWindowBG>
+	<SearchTextBoxFocusBG>RGB(25, 26, 40)</SearchTextBoxFocusBG>
+	<SearchTextBoxFocusText>RGB(232, 232, 244)</SearchTextBoxFocusText>
+	<SearchTextBoxFocusBorder>RGB(179, 184, 245)</SearchTextBoxFocusBorder>
+	<SearchTextHighlight>RGB(179, 184, 245)</SearchTextHighlight>
+	<ScrollBarTrack>RGB(15, 16, 25)</ScrollBarTrack>
+	<ScrollBarThumb>RGB(80, 81, 91)</ScrollBarThumb>
+	<ScrollBarThumbHover>RGB(124, 124, 134)</ScrollBarThumbHover>
+	<DecorationColor1>RGB(180, 182, 242)</DecorationColor1>
+	<DecorationColor2>RGB(127, 116, 196)</DecorationColor2>
+	<CaptionSize>28</CaptionSize>
+	<CaptionFontSize>12</CaptionFontSize>
+</Ditto_Theme_File>

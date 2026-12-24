@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include "ModernUI.h"
 #include "CP_Main.h"
 #include "QListCtrl.h"
@@ -211,6 +212,7 @@ CQListCtrl::CQListCtrl()
 	m_allSelected = false;
 	m_rowHeight = 50;
 	m_hoverItem = -1;
+	m_checkingScroll = false;
 	m_mouseOverScrollAreaStart = 0;
 	m_showIfClipWasPasted = TRUE;
 	m_bShowTextForFirstTenHotKeys = true;
@@ -522,6 +524,11 @@ void CQListCtrl::OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult)
 	// beginning of the paint cycle.
 	if (CDDS_PREPAINT == pLVCD->nmcd.dwDrawStage)
 	{
+		//behind the rows and below the last one
+		CRect client;
+		GetClientRect(client);
+		ThemeDecor::Fill(m_hWnd, pLVCD->nmcd.hdc, client);
+
 		*pResult = CDRF_NOTIFYITEMDRAW;
 	}
 	else if (CDDS_ITEMPREPAINT == pLVCD->nmcd.dwDrawStage)
@@ -563,7 +570,8 @@ void CQListCtrl::OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult)
 		//Shade alternating Rows, a theme can use the same color for both
 		COLORREF background = (nItem % 2) == 0 ? theme.ListBoxOddRowsBG() : theme.ListBoxEvenRowsBG();
 		COLORREF text = (nItem % 2) == 0 ? theme.ListBoxOddRowsText() : theme.ListBoxEvenRowsText();
-		pDC->FillSolidRect(rcRow, background);
+		if (ThemeDecor::IsActive() == false)
+			pDC->FillSolidRect(rcRow, background);
 
 		if (selected)
 		{
@@ -573,12 +581,13 @@ void CQListCtrl::OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult)
 		}
 		else if (nItem == m_hoverItem)
 		{
-			background = ModernUI::Blend(background, text, 5);
+			background = ThemeDecor::IsActive() ? ModernUI::Blend(background, theme.ListBoxSelectedBG(), 45) : ModernUI::Blend(background, text, 5);
 		}
 
 		if (selected || nItem == m_hoverItem)
 		{
-			ModernUI::FillRoundRect(pDC, rcCard, m_windowDpi->Scale(6), background);
+			if (ThemeDecor::DrawRow(m_hWnd, pDC->m_hDC, rcCard, m_windowDpi->Scale(6), background, selected) == false)
+				ModernUI::FillRoundRect(pDC, rcCard, m_windowDpi->Scale(6), background);
 		}
 
 		if (selected)
@@ -1235,6 +1244,9 @@ BOOL CQListCtrl::OnEraseBkgnd(CDC* pDC)
 
 	CRect rect;
 	GetClientRect(&rect);
+	if (ThemeDecor::Fill(m_hWnd, pDC->m_hDC, rect))
+		return TRUE;
+
 	CBrush myBrush(CGetSetOptions::m_Theme.MainWindowBG());    // dialog background color
 	CBrush* pOld = pDC->SelectObject(&myBrush);
 	BOOL bRes = pDC->PatBlt(0, 0, rect.Width(), rect.Height(), PATCOPY);
@@ -2087,6 +2099,34 @@ void CQListCtrl::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 	{
 		pParent->PostMessage(NM_UPDATE_SCROLLBAR, TRUE, 0);
 	}
+}
+
+LRESULT CQListCtrl::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+	if (m_checkingScroll || message == WM_PAINT || message == WM_NCDESTROY || ThemeDecor::IsActive() == false)
+		return CListCtrl::WindowProc(message, wParam, lParam);
+
+	//scrolling moves the pixels of the rows, the picture of the theme has to stay in place
+	m_checkingScroll = true;
+	CRect before, after;
+	const BOOL valid = GetItemRect(0, before, LVIR_BOUNDS);
+	m_checkingScroll = false;
+
+	const LRESULT result = CListCtrl::WindowProc(message, wParam, lParam);
+
+	if (valid && ::IsWindow(m_hWnd))
+	{
+		m_checkingScroll = true;
+		const bool scrolled = GetItemRect(0, after, LVIR_BOUNDS) && before.TopLeft() != after.TopLeft();
+		m_checkingScroll = false;
+		if (scrolled)
+		{
+			//immediately when the user scrolls, otherwise together with the other changes, such as when the popup opens
+			const bool user = message == WM_VSCROLL || message == WM_HSCROLL || message == WM_MOUSEWHEEL || message == WM_MOUSEHWHEEL || message == WM_KEYDOWN || message == LVM_SCROLL;
+			RedrawWindow(NULL, NULL, RDW_INVALIDATE | (user ? RDW_UPDATENOW : 0));
+		}
+	}
+	return result;
 }
 
 BOOL CQListCtrl::OnChildNotify(UINT message, WPARAM wParam, LPARAM lParam, LRESULT* pLResult)

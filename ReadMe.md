@@ -1,18 +1,28 @@
-# Modern Ditto
+# Modern Ditto: a modern clipboard manager for Windows
 
-A modern look for [Ditto](https://github.com/sabrogden/Ditto), the Windows clipboard manager. It is still a small native Win32 app: no Electron, no WebView, no background browser process.
+**Keep everything you copy, find it as you type and paste it with one key.** Modern Ditto is a free, open source clipboard history app for Windows. It gives the well-known [Ditto](https://github.com/sabrogden/Ditto) clipboard manager a modern look, 22 new themes and a light and dark mode, and stays a small native app: no Electron, no cloud, no account.
 
 **[⬇ Download the portable zip (7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Tiếng Việt](ReadMe.vi.md)
 
 Unzip it anywhere and run `Ditto.exe`. No installer, no admin rights. For 64-bit Windows.
 
-![Modern Ditto in the Aqua Splash, Catppuccin Mocha and Rose Pine Dawn themes](docs/hero.png)
+![Modern Ditto clipboard manager for Windows in the Cherry Blossom, Starry Night and Lunar New Year themes](docs/hero.png)
+
+- **Clipboard history you can search.** Text, images, files and colors, with the age of each clip.
+- **34 themes**, 22 of them new. Try them live from the menu.
+- **Portable.** One folder, no installer, no admin rights.
+- **Private.** Clips stay in a database on your PC.
+- **Light.** About 7 MB of memory while hidden.
 
 ## Before and after
 
-Same clips, same window size, both with their default settings. The third picture is one of the new themes.
+The original Ditto next to the 10 new themes, with the same clips and the same window size:
 
-![The popup in Ditto and in Modern Ditto](docs/compare-popup.png)
+![The original Ditto clipboard manager next to the new Modern Ditto themes](docs/old-vs-new.gif)
+
+Both with their default settings, and the new Snowfall theme:
+
+![Ditto, Modern Ditto with default settings and Modern Ditto with the Snowfall theme](docs/compare-popup.png)
 
 | | Ditto | Modern Ditto |
 |---|---|---|
@@ -20,6 +30,7 @@ Same clips, same window size, both with their default settings. The third pictur
 | Clip rows | Text and position number | Also shows the age of the clip and its key, with rounded hover and selection |
 | Theme, font and text size | In the Options window or a font dialog | From the **…** menu, shown immediately while the menu stays open |
 | Options window | Standard Windows look | Follows the theme you use |
+| Themes | 12 | 34, 10 of them with a drawing |
 | Bundled fonts | None | 8, all with Vietnamese support |
 | Memory while hidden | 7.1 MB | 7.1–7.2 MB |
 
@@ -31,7 +42,7 @@ Click **…** at the bottom of the popup. Theme, font, text size, lines per clip
 
 ### Search as you type
 
-![Typing "git" in the search field, then trying seven themes](docs/demo.gif)
+![Searching the clipboard history for "git", then trying seven themes](docs/demo.gif)
 
 ### Options with a sidebar
 
@@ -51,7 +62,17 @@ Everything Ditto does, such as groups, search, hot keys, special paste and netwo
 
 ## Themes
 
-![The 12 new themes](docs/themes.png)
+### New: 10 themes with a drawing
+
+![Clipboard manager themes: Cherry Blossom, Snowfall, Starry Night, Ocean Waves, Autumn Maple, Lotus Pond, Aurora, Firefly Bamboo, Lunar New Year and Sunset Peaks](docs/line-themes.png)
+
+Each theme has one abstract drawing of thin lines: growth rings for the maple, traces of stars for the night sky, turned hexagons for the snow. It starts in the upper right corner and fades out before your clips, so the list stays open and easy to read. The selected row shows more of the same drawing. Choose one with **… › Theme**.
+
+You can use a drawing with your own colors: copy one of these theme files in the `Themes` folder, change `DecorationColor1`, `DecorationColor2` and the other colors, and give it a new name.
+
+### 12 color themes
+
+![Clipboard manager color themes with Catppuccin, Tokyo Night, Rosé Pine, Kanagawa and Everforest colors](docs/themes.png)
 
 | Theme | Style | Colors from |
 |---|---|---|
@@ -86,6 +107,8 @@ Measured against the original Ditto source it was forked from, with 5,000 clips 
 
 The runs vary more than the versions do, so treat them as equally fast.
 
+The 10 themes with a drawing take about 10–25 ms longer to open than a plain theme, and use about 2 MB more memory while the popup is open.
+
 ## Basic usage
 
 1. Unzip the download and run `Ditto.exe`. It is not code signed, so Windows may show a warning.
@@ -104,6 +127,28 @@ Quit an already running Ditto first, because both use the same hot key. They als
 - No telemetry
 
 Clips are stored in a database on your own computer. As with any clipboard history, be careful when copying passwords.
+
+## Questions
+
+### How is it different from the Windows clipboard history (Win + V)?
+
+Windows keeps [25 entries and clears them at every restart](https://support.microsoft.com/help/4028529), except for the pinned ones. Modern Ditto keeps your clips after a restart, and you choose how many: 100 at first, more in **Options**. You can also search them, sort them into groups and give a clip its own hot key.
+
+### Is it free?
+
+Yes. It is open source, without ads and without a paid version.
+
+### Can I use it on a company PC?
+
+It runs from a folder without installing or admin rights, and needs no account or cloud service. Check the rules of your company first, as for any clipboard history app.
+
+### Does it work on Windows 10?
+
+It is made for 64-bit Windows, but so far it has only been tested on Windows 11.
+
+### Can I keep my clips from Ditto?
+
+Yes. Quit Ditto, then select your existing `Ditto.db` in **Options › General**. Make a copy of the file first.
 
 ## Build
 

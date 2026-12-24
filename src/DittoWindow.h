@@ -16,6 +16,7 @@ public:
 	~CDittoWindow(void);
 
 	void DoNcPaint(CWnd *pWnd);
+	void DrawButton(CWindowDC &dc, int glyph, const CRect &rc);
 	void DrawChevronBtn(CWindowDC &dc, CWnd *pWnd);
 	void DrawCloseBtn(CWindowDC &dc, CWnd *pWnd);
 	void DrawMaximizeBtn(CWindowDC &dc, CWnd *pWnd);

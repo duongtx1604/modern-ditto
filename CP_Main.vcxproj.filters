@@ -494,6 +494,8 @@
     <ClCompile Include="src\ModernUI.cpp" />
     <ClCompile Include="src\ModernDialog.cpp" />
     <ClCompile Include="src\ModernMenu.cpp" />
+    <ClCompile Include="src\ThemeArt.cpp" />
+    <ClCompile Include="src\ThemeDecor.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\About.h">
@@ -1012,6 +1014,8 @@
     <ClInclude Include="src\ModernUI.h" />
     <ClInclude Include="src\ModernDialog.h" />
     <ClInclude Include="src\ModernMenu.h" />
+    <ClInclude Include="src\ThemeArt.h" />
+    <ClInclude Include="src\ThemeDecor.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="CP_Main.rc">
