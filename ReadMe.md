@@ -2,7 +2,7 @@
 
 **Keep everything you copy, find it as you type and paste it with one key.** Modern Ditto is a free, open source clipboard history app for Windows. It gives the well-known [Ditto](https://github.com/sabrogden/Ditto) clipboard manager a modern look, 22 new themes and a light and dark mode, and stays a small native app: no Electron, no cloud, no account.
 
-**[⬇ Download the portable zip (7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Tiếng Việt](ReadMe.vi.md)
+**[⬇ Download the portable zip (7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Website](https://ditto.kapydo.me/) · [Tiếng Việt](ReadMe.vi.md)
 
 Unzip it anywhere and run `Ditto.exe`. No installer, no admin rights. For 64-bit Windows.
 
