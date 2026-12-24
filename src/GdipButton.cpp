@@ -25,6 +25,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include "GdipButton.h"
 
 #include "CGdiPlusBitmap.h"
@@ -536,14 +537,17 @@ void CGdipButton::DrawGlyphButton(CDC* pDC, bool pressed)
 
 	CRect rect;
 	GetClientRect(rect);
-	pDC->FillSolidRect(rect, background);
+	const bool frame = ThemeDecor::Fill(m_hWnd, pDC->m_hDC, rect);
+	if (frame == false)
+		pDC->FillSolidRect(rect, background);
 
-	if (pressed || m_bIsHovering)
-	{
-		ModernUI::FillRoundRect(pDC, rect, rect.Height() / 6, ModernUI::Blend(background, text, pressed ? 16 : 9));
-	}
+	const int percent = pressed ? 18 : m_bIsHovering ? 10 : 0;
+	if (frame)
+		ThemeDecor::DrawChip(pDC, rect, percent);
+	else if (percent > 0)
+		ModernUI::FillRoundRect(pDC, rect, rect.Height() / 2, ModernUI::Blend(background, text, percent));
 
-	ModernUI::DrawGlyph(pDC, m_glyph, rect, MulDiv(rect.Height(), 15, 28), ModernUI::Blend(text, background, m_bIsDisabled ? 60 : 20));
+	ModernUI::DrawGlyph(pDC, m_glyph, rect, MulDiv(rect.Height(), frame ? 14 : 15, 28), ModernUI::Blend(text, background, m_bIsDisabled ? 60 : frame ? 5 : 20));
 }
 
 //=============================================================================

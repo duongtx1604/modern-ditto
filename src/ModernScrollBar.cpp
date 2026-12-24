@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include "ModernScrollBar.h"
 #include "CP_Main.h"
 #include "QListCtrl.h"
@@ -297,7 +298,8 @@ void CModernScrollBar::OnPaint()
 	CBitmap* pOldBitmap = memDC.SelectObject(&memBitmap);
 	
 	// Fill with track color (solid background)
-	memDC.FillSolidRect(&clientRect, m_trackColor);
+	if (ThemeDecor::Fill(m_hWnd, memDC.m_hDC, clientRect) == false)
+		memDC.FillSolidRect(&clientRect, m_trackColor);
 	
 	// Get thumb rect
 	CRect thumbRect = GetThumbRect();

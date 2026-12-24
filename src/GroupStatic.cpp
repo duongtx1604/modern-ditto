@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include "cp_main.h"
 #include "GroupStatic.h"
 
@@ -49,6 +50,16 @@ BOOL CGroupStatic::OnChildNotify(UINT message, WPARAM wParam, LPARAM lParam, LRE
 
    // Set the foreground color
    ::SetTextColor( hdcChild, m_dwTextColor );
+
+   //the picture of the theme, painted here because a brush can't show it
+   CRect client;
+   GetClientRect(client);
+   if (ThemeDecor::Fill(m_hWnd, hdcChild, client))
+   {
+      ::SetBkMode(hdcChild, TRANSPARENT);
+      *pLResult = (LRESULT)::GetStockObject(NULL_BRUSH);
+      return TRUE;
+   }
 
    // If a background color is pre-determined
    if(m_dwBkColor != -1)

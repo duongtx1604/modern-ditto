@@ -57,8 +57,14 @@ public:
 	COLORREF ScrollBarThumbHover() const { return m_scrollBarThumbHover; }
 	COLORREF ScrollBarTrack() const { return m_scrollBarTrack; }
 
-	// Names of the theme files in the themes folder, without the extension
-	static void GetThemeFiles(CStringArray &names);
+	// Name of the drawing in the popup, empty for none. See ThemeArt.h
+	const CString &Decoration() const { return m_decoration; }
+	COLORREF DecorationColor2() const { return m_decorationColor2; }
+	COLORREF DecorationColor1() const { return m_decorationColor1; }
+
+	// Names of the theme files in the themes folder, without the extension.
+	// The ones with a drawing come first. Returns how many of those there are
+	static int GetThemeFiles(CStringArray &names);
 
 	CString Notes() const { return m_csNotes; }
 	CString Author() const { return m_csAuthor; }
@@ -111,6 +117,10 @@ protected:
 	COLORREF m_scrollBarThumb;
 	COLORREF m_scrollBarThumbHover;
 	COLORREF m_scrollBarTrack;
+
+	CString m_decoration;
+	COLORREF m_decorationColor2;
+	COLORREF m_decorationColor1;
 
 	int m_captionSize;
 	int m_captionFontSize;

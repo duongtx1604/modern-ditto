@@ -2,6 +2,7 @@
 // PVS-Studio Static Code Analyzer for C, C++ and C#: http://www.viva64.com
 
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include "ModernMenu.h"
 #include "..\Shared\Tokenizer.h"
 #include ".\qpastewnd.h"
@@ -430,6 +431,8 @@ int CQPasteWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		return -1;
 	}
 
+	ThemeDecor::SetWindow(m_hWnd);
+
 	HICON b = (HICON)LoadImage(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_MAINFRAME), IMAGE_ICON, 64, 64, LR_SHARED);
 	SetIcon(b, TRUE);
 
@@ -697,6 +700,13 @@ void CQPasteWnd::OnSize(UINT nType, int cx, int cy)
 	m_popupMsg.Hide();
 
 	MoveControls();
+
+	//the picture of the theme fits the window size, showing the window sends the same size again
+	static CSize lastSize(0, 0);
+	const bool resized = lastSize != CSize(cx, cy);
+	lastSize = CSize(cx, cy);
+	if (resized && ThemeDecor::IsActive())
+		RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME);
 }
 
 CRect CQPasteWnd::GetFooterRect()
@@ -2777,7 +2787,7 @@ void CQPasteWnd::ApplyDisplayFont(LOGFONT &font)
 // Theme, font and text size, first in the menu of the ... button
 void CQPasteWnd::AddAppearanceMenus(CMenu *pMenu)
 {
-	CTheme::GetThemeFiles(m_menuThemes);
+	const int decorated = CTheme::GetThemeFiles(m_menuThemes);
 	m_menuThemes.InsertAt(0, MODERN_DARK_THEME);
 	m_menuThemes.InsertAt(0, MODERN_LIGHT_THEME);
 	m_menuThemes.InsertAt(0, _T(""));
@@ -2787,7 +2797,8 @@ void CQPasteWnd::AddAppearanceMenus(CMenu *pMenu)
 	for (INT_PTR i = 0; i < m_menuThemes.GetCount() && i <= MAX_QUICK_THEMES; i++)
 	{
 		CString text = i == 0 ? theApp.m_Language.GetString("FollowWindowsTheme", "(Follow windows light/dark themes)") : m_menuThemes[i];
-		themes.AppendMenu(MF_STRING, QUICK_THEME_START_ID + i, text);
+		//the other themes are in a second column
+		themes.AppendMenu(MF_STRING | (decorated > 0 && i == 3 + decorated ? MF_MENUBREAK : 0), QUICK_THEME_START_ID + i, text);
 		if (i == 2)
 			themes.AppendMenu(MF_SEPARATOR);
 	}
@@ -7027,19 +7038,25 @@ BOOL CQPasteWnd::OnEraseBkgnd(CDC* pDC)
 {
 	CRect rect;
 	GetClientRect(&rect);
-	CBrush myBrush(CGetSetOptions::m_Theme.MainWindowBG());    // dialog background color
-	CBrush* pOld = pDC->SelectObject(&myBrush);
-	BOOL bRes = pDC->PatBlt(0, 0, rect.Width(), rect.Height(), PATCOPY);
-	pDC->SelectObject(pOld);    // restore old brush
+	BOOL bRes = TRUE;
+	if (ThemeDecor::Fill(m_hWnd, pDC->m_hDC, rect) == false)
+	{
+		CBrush myBrush(CGetSetOptions::m_Theme.MainWindowBG());    // dialog background color
+		CBrush* pOld = pDC->SelectObject(&myBrush);
+		bRes = pDC->PatBlt(0, 0, rect.Width(), rect.Height(), PATCOPY);
+		pDC->SelectObject(pOld);    // restore old brush
+	}
 
 	const COLORREF background = CGetSetOptions::m_Theme.MainWindowBG();
 	const COLORREF text = CGetSetOptions::m_Theme.ListBoxEvenRowsText();
 	CRect footer = GetFooterRect();
-	pDC->FillSolidRect(footer.left, footer.top, footer.Width(), 1, ModernUI::Blend(background, text, 10));
+	const bool picture = ThemeDecor::IsActive();
+	if (picture == false)
+		pDC->FillSolidRect(footer.left, footer.top, footer.Width(), 1, ModernUI::Blend(background, text, 10));
 
 	CFont* oldFont = pDC->SelectObject(&m_footerFont);
 	pDC->SetBkMode(TRANSPARENT);
-	pDC->SetTextColor(ModernUI::Blend(text, background, 40));
+	pDC->SetTextColor(ModernUI::Blend(text, background, picture ? 25 : 40));
 	pDC->DrawText(m_footerText, footer, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 	pDC->SelectObject(oldFont);
 
@@ -8450,7 +8467,7 @@ void CQPasteWnd::RefreshThemeColors()
 	
 	// Refresh scrollbar colors
 	RefreshScrollBarColors();
-	
+
 	// Force repaint of the entire window including non-client area
 	SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN | RDW_FRAME);

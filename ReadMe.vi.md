@@ -1,18 +1,28 @@
-# Modern Ditto
+# Modern Ditto: trình quản lý clipboard hiện đại cho Windows
 
-Giao diện hiện đại cho [Ditto](https://github.com/sabrogden/Ditto), trình quản lý clipboard trên Windows. Đây vẫn là một app Win32 nhỏ gọn: không Electron, không WebView, không có trình duyệt chạy nền.
+**Lưu lại mọi thứ bạn copy, gõ là tìm thấy, bấm một phím là dán.** Modern Ditto là app lưu lịch sử clipboard miễn phí, mã nguồn mở cho Windows, có giao diện tiếng Việt. App đem lại cho [Ditto](https://github.com/sabrogden/Ditto) một giao diện hiện đại, 22 theme mới cùng chế độ sáng và tối, mà vẫn là một app nhỏ gọn: không Electron, không cloud, không cần tài khoản.
 
 **[⬇ Tải bản portable (ZIP, 7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [Các bản phát hành](https://github.com/duongtx1604/modern-ditto/releases) · [English](ReadMe.md)
 
 Giải nén vào thư mục bất kỳ rồi chạy `Ditto.exe`. Không cần cài đặt, không cần quyền admin. Dành cho Windows 64-bit.
 
-![Modern Ditto với theme Aqua Splash, Catppuccin Mocha và Rose Pine Dawn](docs/hero.png)
+![Trình quản lý clipboard Modern Ditto trên Windows với theme Cherry Blossom, Starry Night và Lunar New Year](docs/hero.png)
+
+- **Tìm được trong lịch sử clipboard.** Chữ, ảnh, file và mã màu, kèm thời gian đã copy.
+- **34 theme**, trong đó 22 theme mới. Thử trực tiếp ngay từ menu.
+- **Portable.** Chỉ một thư mục, không cần cài đặt, không cần quyền admin.
+- **Riêng tư.** Clip nằm trong database trên máy bạn.
+- **Nhẹ.** Khoảng 7 MB RAM khi ẩn.
 
 ## Trước và sau
 
-Cùng dữ liệu, cùng kích thước cửa sổ, cả hai đều để cài đặt mặc định. Ảnh thứ ba là một trong các theme mới.
+Ditto gốc bên cạnh 10 theme mới, cùng dữ liệu và cùng kích thước cửa sổ:
 
-![Popup của Ditto và Modern Ditto](docs/compare-popup.png)
+![Ditto gốc bên cạnh các theme mới của Modern Ditto](docs/old-vs-new.gif)
+
+Cả hai với cài đặt mặc định, và theme mới Snowfall:
+
+![Ditto, Modern Ditto mặc định và Modern Ditto với theme Snowfall](docs/compare-popup.png)
 
 | | Ditto | Modern Ditto |
 |---|---|---|
@@ -20,6 +30,7 @@ Cùng dữ liệu, cùng kích thước cửa sổ, cả hai đều để cài �
 | Dòng clip | Nội dung và số thứ tự | Thêm thời gian đã copy và phím tắt, nền bo góc khi rê chuột và khi chọn |
 | Theme, font và cỡ chữ | Trong Options hoặc hộp thoại chọn font | Trong menu **…**, thấy kết quả liền mà menu vẫn mở |
 | Cửa sổ Options | Giao diện Windows tiêu chuẩn | Đổi màu theo theme đang dùng |
+| Theme | 12 | 34, trong đó 10 theme có nét vẽ |
 | Font đi kèm | Không có | 8 font, đều hỗ trợ tiếng Việt |
 | RAM khi ẩn | 7,1 MB | 7,1–7,2 MB |
 
@@ -51,7 +62,17 @@ Mọi tính năng của Ditto như nhóm, tìm kiếm, phím tắt, dán đặc 
 
 ## Theme
 
-![12 theme mới](docs/themes.png)
+### Mới: 10 theme có nét vẽ
+
+![Các theme của trình quản lý clipboard: Cherry Blossom, Snowfall, Starry Night, Ocean Waves, Autumn Maple, Lotus Pond, Aurora, Firefly Bamboo, Lunar New Year và Sunset Peaks](docs/line-themes.png)
+
+Mỗi theme có một bức vẽ trừu tượng bằng nét mảnh: vân gỗ cho lá phong, vệt sao cho bầu trời đêm, lục giác xoay cho bông tuyết. Nét vẽ tỏa từ góc trên bên phải và tan dần trước khi tới các clip, nên danh sách vẫn thoáng và dễ đọc. Dòng đang chọn hiện rõ hơn một phần của chính bức vẽ đó. Chọn trong **… › Theme**.
+
+Muốn dùng nét vẽ với màu riêng, hãy chép một file theme này trong thư mục `Themes`, đổi `DecorationColor1`, `DecorationColor2` và các màu khác rồi đặt tên mới.
+
+### 12 theme màu
+
+![Theme màu Catppuccin, Tokyo Night, Rosé Pine, Kanagawa và Everforest](docs/themes.png)
 
 | Theme | Phong cách | Nguồn màu |
 |---|---|---|
@@ -86,6 +107,8 @@ So với mã nguồn Ditto gốc tại thời điểm fork, với 5.000 clip và
 
 Chênh lệch giữa các lần đo lớn hơn chênh lệch giữa các bản, nên có thể coi là nhanh ngang nhau.
 
+10 theme có nét vẽ mở chậm hơn theme thường khoảng 10–25 ms và dùng thêm khoảng 2 MB RAM khi popup đang mở.
+
 ## Cách dùng
 
 1. Giải nén file tải về và chạy `Ditto.exe`. File chưa có chữ ký số nên Windows có thể hiện cảnh báo.
@@ -104,6 +127,28 @@ Nếu đang chạy Ditto thì hãy thoát trước, vì hai bản dùng chung ph
 - Không thu thập dữ liệu
 
 Clip được lưu trong một database trên máy của bạn. Như mọi app lưu lịch sử clipboard, hãy cẩn thận khi copy mật khẩu.
+
+## Câu hỏi thường gặp
+
+### Khác gì với lịch sử clipboard của Windows (Win + V)?
+
+Windows chỉ giữ [25 mục và xóa hết mỗi khi khởi động lại](https://support.microsoft.com/help/4028529), trừ các mục đã ghim. Modern Ditto vẫn giữ clip sau khi khởi động lại, và bạn tự chọn số lượng: ban đầu là 100, tăng thêm trong **Options**. Bạn còn có thể tìm kiếm, chia nhóm và đặt phím tắt riêng cho từng clip.
+
+### Có miễn phí không?
+
+Có. App là mã nguồn mở, không quảng cáo và không có bản trả phí.
+
+### Dùng trên máy công ty được không?
+
+App chạy từ một thư mục, không cần cài đặt hay quyền admin, cũng không cần tài khoản hay dịch vụ cloud. Như với mọi app lưu lịch sử clipboard, hãy xem quy định của công ty trước.
+
+### Có chạy trên Windows 10 không?
+
+App dành cho Windows 64-bit, nhưng đến nay mới chỉ được kiểm tra trên Windows 11.
+
+### Giữ lại clip từ Ditto cũ được không?
+
+Được. Thoát Ditto, rồi chọn file `Ditto.db` đang có trong **Options › General**. Hãy sao lưu file đó trước.
 
 ## Tự build
 

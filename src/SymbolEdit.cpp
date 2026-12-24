@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "ThemeDecor.h"
 #include "ModernMenu.h"
 #include "ModernUI.h"
 #include "SymbolEdit.h"
@@ -889,7 +890,8 @@ void CSymbolEdit::OnNcPaint()
 	const COLORREF border = (this == GetFocus()) ?
 		CGetSetOptions::m_Theme.SearchTextBoxFocusBorder() : ModernUI::Blend(FieldColor(), text, 14);
 
-	dc.FillSolidRect(window, background);
+	if (ThemeDecor::Fill(m_hWnd, dc.m_hDC, window, true) == false)
+		dc.FillSolidRect(window, background);
 	ModernUI::FillRoundRect(&dc, window, m_windowDpi->Scale(6), FieldColor(), border, m_windowDpi->Scale(1));
 
 	CRect icon(window);

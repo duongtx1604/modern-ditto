@@ -68,13 +68,18 @@ void CTheme::LoadDefaults()
 	m_scrollBarThumbHover = RGB(140, 140, 140);
 	m_scrollBarTrack = RGB(240, 240, 240);
 
+	m_decoration.Empty();
+	m_decorationColor2 = m_mainWindowBG;
+	m_decorationColor1 = m_mainWindowBG;
+
 	m_captionSize = 25;
 	m_captionFontSize = 19;
 }
 
-void CTheme::GetThemeFiles(CStringArray &names)
+int CTheme::GetThemeFiles(CStringArray &names)
 {
 	names.RemoveAll();
+	int decorated = 0;
 
 	CFileFind find;
 	BOOL found = find.FindFile(CGetSetOptions::GetPath(PATH_THEMES) + _T("*.xml"));
@@ -84,8 +89,14 @@ void CTheme::GetThemeFiles(CStringArray &names)
 
 		CTheme theme;
 		if (theme.Load(find.GetFileTitle(), true, false) && theme.FileVersion() >= 2 && theme.FileVersion() < 100)
-			names.Add(find.GetFileTitle());
+		{
+			if (theme.Decoration().IsEmpty())
+				names.Add(find.GetFileTitle());
+			else
+				names.InsertAt(decorated++, find.GetFileTitle());
+		}
 	}
+	return decorated;
 }
 
 // Built in theme used when following the windows light/dark setting
@@ -218,6 +229,7 @@ bool CTheme::Load(CString csTheme, bool bHeaderOnly, bool bCheckLastWriteTime)
 	m_lFileVersion = ATOI(csVersion);
 	m_csAuthor = ItemHeader->Attribute("Author");
 	m_csNotes = ItemHeader->Attribute("Notes");
+	m_decoration = ItemHeader->Attribute("Decoration");
 
 	if(bHeaderOnly)
 		return true;
@@ -263,6 +275,13 @@ bool CTheme::Load(CString csTheme, bool bHeaderOnly, bool bCheckLastWriteTime)
 	LoadColor(ItemHeader, "ScrollBarThumb", m_scrollBarThumb);
 	LoadColor(ItemHeader, "ScrollBarThumbHover", m_scrollBarThumbHover);
 	LoadColor(ItemHeader, "ScrollBarTrack", m_scrollBarTrack);
+
+	if (m_decoration.IsEmpty() == FALSE)
+	{
+		m_decorationColor1 = m_mainWindowBG;
+		LoadColor(ItemHeader, "DecorationColor1", m_decorationColor1);
+		LoadColor(ItemHeader, "DecorationColor2", m_decorationColor2);
+	}
 
 	return true;
 }
