@@ -1,6 +1,6 @@
 # Modern Ditto: trình quản lý clipboard hiện đại cho Windows
 
-**Lưu lại mọi thứ bạn copy, gõ là tìm thấy, bấm một phím là dán.** Modern Ditto là app lưu lịch sử clipboard miễn phí, mã nguồn mở cho Windows, có giao diện tiếng Việt. App đem lại cho [Ditto](https://github.com/sabrogden/Ditto) một giao diện hiện đại, 22 theme mới cùng chế độ sáng và tối, mà vẫn là một app nhỏ gọn: không Electron, không cloud, không cần tài khoản.
+**Lưu lại mọi thứ bạn copy, gõ là tìm thấy, bấm một phím là dán.** Modern Ditto là app lưu lịch sử clipboard miễn phí, mã nguồn mở cho Windows, có giao diện tiếng Việt. Đây là bản fork của [Ditto](https://github.com/sabrogden/Ditto) với giao diện hiện đại, 22 theme mới cùng chế độ sáng và tối, mà vẫn là một app nhỏ gọn: không Electron, không cloud, không cần tài khoản.
 
 **[⬇ Tải bản portable (ZIP, 7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [Các bản phát hành](https://github.com/duongtx1604/modern-ditto/releases) · [Trang web](https://ditto.kapydo.me/vi/) · [English](ReadMe.md)
 
@@ -53,8 +53,6 @@ Bấm **…** ở cuối popup. Theme, font, cỡ chữ, số dòng mỗi clip, 
 Nhấn **F3** trên một clip để xem toàn bộ nội dung.
 
 ![Khung xem trước của Ditto và Modern Ditto](docs/compare-preview.png)
-
-> Modern Ditto là bản fork không chính thức. App gốc, bộ cài và các bản phát hành gốc nằm ở [sabrogden/Ditto](https://github.com/sabrogden/Ditto).
 
 Giao diện có tiếng Việt: vào **Options › General › Language** rồi chọn **Vietnamese**.
 
@@ -167,8 +165,13 @@ Sau đó `make_portable.ps1` đóng gói thành một thư mục và một file 
 
 Nếu không dùng Visual Studio 2019 Professional, hãy truyền thư mục Visual Studio của bạn qua `-VsPath`.
 
-## Ghi công và giấy phép
+## Người làm
 
-Ditto do Scott Brogden, Kevin Edwards và [các cộng tác viên](https://github.com/sabrogden/Ditto/graphs/contributors) viết. Muốn ủng hộ dự án gốc, hãy [quyên góp cho Ditto](https://www.paypal.com/donate/?item_name=Donation+to+Ditto&cmd=_donations&business=sabrogden%40gmail.com&Z3JncnB0=).
+Mình là [Duong Truong](https://github.com/duongtx1604), và Modern Ditto là trình quản lý clipboard mình muốn có trên máy của mình. Các dự án khác:
 
-Modern Ditto dùng cùng giấy phép với Ditto, xem [LICENSE](LICENSE). Các font theo SIL Open Font License, file giấy phép nằm trong [Debug/Fonts](Debug/Fonts). Màu của các theme thuộc về những dự án có link ở trên (MIT, riêng Tokyo Night: Apache 2.0).
+- [Jboard](https://jboard.kapydo.me/vi/) ([mã nguồn](https://github.com/duongtx1604/Jboard)): bàn phím Android offline cho tiếng Việt, Anh và Hàn. 10 hình vẽ của Modern Ditto cũng là theme trong Jboard.
+- [Kapydo](https://kapydo.me/vi): luyện nghe và chép chính tả tiếng Hàn.
+
+## Giấy phép
+
+[GPL-3.0](LICENSE), giống Ditto. Các font theo SIL Open Font License, file giấy phép nằm trong [Debug/Fonts](Debug/Fonts). Màu của các theme thuộc về những dự án có link ở trên (MIT, riêng Tokyo Night: Apache 2.0).

@@ -59,7 +59,7 @@ BOOL CAbout::OnInitDialog()
 	CPropertyPage::OnInitDialog();
 	ModernDialog::Style(m_hWnd);
 
-	m_List.AddString(_T("Modern Ditto - a modern looking fork of Ditto"));
+	m_List.AddString(_T("Modern Ditto by Duong Truong - a fork of Ditto"));
 
 	auto runningVersion = GetRunningVersion();
 	CString cs = GetVersionString(runningVersion);

@@ -1,6 +1,6 @@
 # Modern Ditto: a modern clipboard manager for Windows
 
-**Keep everything you copy, find it as you type and paste it with one key.** Modern Ditto is a free, open source clipboard history app for Windows. It gives the well-known [Ditto](https://github.com/sabrogden/Ditto) clipboard manager a modern look, 22 new themes and a light and dark mode, and stays a small native app: no Electron, no cloud, no account.
+**Keep everything you copy, find it as you type and paste it with one key.** Modern Ditto is a free, open source clipboard history app for Windows. A fork of [Ditto](https://github.com/sabrogden/Ditto) with a modern look, 22 new themes and a light and dark mode, it stays a small native app: no Electron, no cloud, no account.
 
 **[⬇ Download the portable zip (7 MB)](https://github.com/duongtx1604/modern-ditto/releases/latest/download/ModernDitto-portable-x64.zip)** · [All releases](https://github.com/duongtx1604/modern-ditto/releases) · [Website](https://ditto.kapydo.me/) · [Tiếng Việt](ReadMe.vi.md)
 
@@ -53,8 +53,6 @@ Click **…** at the bottom of the popup. Theme, font, text size, lines per clip
 Press **F3** on a clip to see all of it.
 
 ![The clip preview in Ditto and in Modern Ditto](docs/compare-preview.png)
-
-> Modern Ditto is an unofficial fork. For the original app, its installer and its releases, go to [sabrogden/Ditto](https://github.com/sabrogden/Ditto).
 
 The interface is available in more than 30 languages, now also in Vietnamese (**Options › General › Language**).
 
@@ -167,8 +165,13 @@ msbuild CP_Main_10.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformTools
 
 If your Visual Studio is not 2019 Professional, pass its folder with `-VsPath`.
 
-## Credits and license
+## Made by
 
-Ditto is written by Scott Brogden, Kevin Edwards and its [contributors](https://github.com/sabrogden/Ditto/graphs/contributors). To support the original project, [donate to Ditto](https://www.paypal.com/donate/?item_name=Donation+to+Ditto&cmd=_donations&business=sabrogden%40gmail.com&Z3JncnB0=).
+I'm [Duong Truong](https://github.com/duongtx1604), and Modern Ditto is the clipboard manager I wanted on my own PC. My other projects:
 
-Modern Ditto is released under the same license as Ditto, see [LICENSE](LICENSE). The fonts are under the SIL Open Font License, their license files are in [Debug/Fonts](Debug/Fonts). The theme colors belong to the projects linked above (MIT, Tokyo Night: Apache 2.0).
+- [Jboard](https://jboard.kapydo.me/) ([source](https://github.com/duongtx1604/Jboard)): an offline Android keyboard for English, Vietnamese and Korean. The 10 drawings from Modern Ditto are themes there too.
+- [Kapydo](https://kapydo.me/): Korean listening and dictation practice.
+
+## License
+
+[GPL-3.0](LICENSE), the same as Ditto. The fonts are under the SIL Open Font License, their license files are in [Debug/Fonts](Debug/Fonts). The theme colors belong to the projects linked above (MIT, Tokyo Night: Apache 2.0).
